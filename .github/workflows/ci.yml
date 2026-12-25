@@ -1,0 +1,30 @@
+name: ci
+on: [push, pull_request]
+permissions: { contents: read }
+jobs:
+  fixtures:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { repository: givememonkblanc/fin, path: fin }
+      - uses: oven-sh/setup-bun@v2
+      - run: bun sources.js
+        working-directory: manta-coral
+      - run: bun test && bun test ./tests/arena-integration.js
+        working-directory: manta-coral
+      - run: bun test && bun verify.js
+        working-directory: manta-arena
+  projects:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix: { dir: [llmops, tide] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { repository: givememonkblanc/fin, path: fin }
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile --ignore-scripts
+        working-directory: ${{ matrix.dir }}
+      - run: bun run typecheck && bun test
+        working-directory: ${{ matrix.dir }}

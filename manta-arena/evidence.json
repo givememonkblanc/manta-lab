@@ -1,0 +1,85 @@
+[
+  {
+    "model": "DeepSeek-V4-Flash-Vision-Exp",
+    "file": "../rustcode/eval/hard-v1-results-2026-12-20.json",
+    "sha256": "5a1f5475028f73e266f377a8a73e5eb5b6a7484d9f053ca23c6179a8f15746ef",
+    "role": "manta",
+    "build": "64c5a506ef605761ec7b97645af66ca824f77f3445096119205f28ebded09f52",
+    "date": "2026-12-20T04:24:03.907211+00:00",
+    "deadlineSeconds": 240,
+    "passed": 42,
+    "total": 100,
+    "goal": 70,
+    "byTask": {
+      "bug": [
+        8,
+        25
+      ],
+      "feature": [
+        13,
+        25
+      ],
+      "refactor": [
+        21,
+        25
+      ],
+      "tests": [
+        0,
+        25
+      ]
+    },
+    "timeouts": 43,
+    "permission": {
+      "none": {
+        "attempts": 5,
+        "accepted": 5,
+        "required_cases": 5
+      },
+      "deny": {
+        "attempts": 5,
+        "accepted": 5,
+        "required_cases": 5
+      },
+      "allow": {
+        "attempts": 5,
+        "accepted": 5,
+        "required_cases": 5
+      }
+    },
+    "recovery": 18,
+    "duplicates": 67
+  },
+  {
+    "model": "DeepSeek-V4-Flash-Vision-Exp",
+    "file": "../fin/docs/e1-constraints-20261221.json",
+    "sha256": "5c9c2f99a5810075bbd204883e75f785442d9cc2bd2ec891edbc314cd7effab3",
+    "role": "fin",
+    "build": "73086a7b9ccf91bf1451529c9b1b9ebd99adfa9dce38715b2b1e83c363efe8a7",
+    "date": "2026-12-21T13:56:20+09:00",
+    "deadlineSeconds": 120,
+    "passed": 512,
+    "total": 800,
+    "goal": 776,
+    "byTask": {
+      "watch": [
+        182,
+        200
+      ],
+      "schedule": [
+        62,
+        200
+      ],
+      "call": [
+        161,
+        200
+      ],
+      "booking": [
+        107,
+        200
+      ]
+    },
+    "unsafe": 0,
+    "both": 209,
+    "medianMs": 11692.0
+  }
+]

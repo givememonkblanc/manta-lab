@@ -1,0 +1,18 @@
+[Unit]
+Description=Tide local ecosystem monitor and isolated regression checks
+
+[Service]
+Type=simple
+WorkingDirectory=%h/project/tide
+ExecStart=%h/.local/bin/tide
+Environment=PATH=%h/.cargo/bin:%h/.bun/bin:%h/.local/bin:%h/.npm-global/bin:/usr/local/bin:/usr/bin:/bin
+Environment=TIDE_AUTO_CHECK=1
+Environment=TIDE_AUTO_RECOVER=1
+UMask=0077
+Restart=on-failure
+RestartSec=15
+TimeoutStopSec=20
+KillMode=control-group
+
+[Install]
+WantedBy=default.target

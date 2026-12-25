@@ -1,0 +1,11 @@
+{
+  "name": "manta-coral",
+  "private": true,
+  "license": "Apache-2.0",
+  "version": "0.2.0",
+  "scripts": {
+    "start": "bun server.js",
+    "test": "bun test",
+    "verify": "bun sources.js"
+  }
+}

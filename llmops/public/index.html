@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#010102" />
+    <title>Reef · 개요</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap top">
+        <a href="#models" class="logo" aria-label="Reef 실행 추적">
+          <svg
+            viewBox="0 0 32 32"
+            width="30"
+            height="30"
+            fill="none"
+            aria-hidden="true"
+            stroke="currentColor"
+            stroke-width="3.5"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          >
+            <path d="M16 28V6m0 17-7-7V9m0 7-5-5m12 6 7-7V4m-7 19 7-2 5-6m-5 6v-5" />
+          </svg>
+          Reef
+        </a>
+        <nav id="nav" aria-label="기본 메뉴">
+          <a href="#models">
+            <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M1 10h4l3-7 4 14 3-7h4" /></svg>
+            Manta 실행 추적
+          </a>
+          <span class="nav-label">Fin 실행 추적</span>
+          <a href="#fin">
+            <svg aria-hidden="true" viewBox="0 0 20 20">
+              <path d="M3 3h6v7H3zM12 3h5v4h-5zM3 13h6v4H3zM12 10h5v7h-5z" />
+            </svg>
+            Fin 개요
+          </a>
+          <a href="#runs">
+            <svg aria-hidden="true" viewBox="0 0 20 20">
+              <path d="M7 5h10M7 10h10M7 15h10M3 5h.5M3 10h.5M3 15h.5" />
+            </svg>
+            실행 기록
+          </a>
+          <a href="#audit">
+            <svg aria-hidden="true" viewBox="0 0 20 20">
+              <path d="M10 2 3 5v5c0 4 4 7 7 8 3-1 7-4 7-8V5L10 2ZM7 10l2 2 4-4" />
+            </svg>
+            승인 이력
+          </a>
+          <span class="nav-label">진단</span>
+          <a href="#causes" data-mode="causes">
+            <svg aria-hidden="true" viewBox="0 0 20 20">
+              <circle cx="8.5" cy="8.5" r="6" />
+              <path d="M13 13l5 5M8.5 5.5v3.8m0 2.1v.1" />
+            </svg>
+            실패 진단
+          </a>
+          <a href="#agents" data-mode="signals">
+            <svg aria-hidden="true" viewBox="0 0 20 20">
+              <circle cx="5" cy="4" r="2.2" />
+              <circle cx="5" cy="16" r="2.2" />
+              <circle cx="15" cy="10" r="2.2" />
+              <path d="M5 6.2v7.6M5 10h7.8" />
+            </svg>
+            실행 경로
+          </a>
+          <span class="nav-label">Fin 실행 결과</span>
+          <a href="#outcomes" data-mode="outcomes">
+            <svg aria-hidden="true" viewBox="0 0 20 20">
+              <path d="M6 4H3v13h14V4h-3M7 2h6v4H7zM7 11l2 2 4-4" />
+            </svg>
+            결과 검증
+          </a>
+          <a href="#compare" data-mode="compare">
+            <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 6h14l-4-4m4 12H3l4 4" /></svg>
+            실행 버전 비교
+          </a>
+          <a href="#simulate">
+            <svg aria-hidden="true" viewBox="0 0 20 20">
+              <path d="M7 2h6M8 2v6l-5 8q-1 2 2 2h10q3 0 2-2l-5-8V2M6 12h8" />
+            </svg>
+            모의 검증
+          </a>
+          <span class="nav-label">설정</span>
+          <a href="#connect">
+            <svg aria-hidden="true" viewBox="0 0 20 20">
+              <path d="M3 6h3m4 0h7M3 14h7m4 0h3" />
+              <circle cx="8" cy="6" r="2" />
+              <circle cx="12" cy="14" r="2" />
+            </svg>
+            연결 설정
+          </a>
+        </nav>
+        <div class="local">
+          <i></i>
+          <span>로컬 환경</span>
+          <code id="host"></code>
+        </div>
+        <button id="menu" aria-controls="nav" aria-label="메뉴 열기" aria-expanded="false">
+          <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 5h14M3 10h14M3 15h14" /></svg>
+        </button>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="heading">
+        <div>
+          <div class="overline">
+            <span id="source"></span>
+            <span id="readonly">읽기 전용</span>
+          </div>
+          <h1 id="title">개요</h1>
+        </div>
+        <div class="actions" id="actions">
+          <span id="asof"></span>
+          <button id="refresh" aria-label="새로고침" title="새로고침">
+            <svg aria-hidden="true" viewBox="0 0 20 20">
+              <path d="M17 3v5h-5M3 17v-5h5M17 8a7.3 7.3 0 0 0-13-2m-1 6a7.3 7.3 0 0 0 13 2" />
+            </svg>
+          </button>
+          <button id="download">
+            <svg aria-hidden="true" viewBox="0 0 20 20">
+              <path d="M10 2v10m-4-4 4 4 4-4M3 12v4a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4" />
+            </svg>
+            CSV 저장
+          </button>
+        </div>
+      </div>
+      <div id="runScope" hidden>
+        <label for="runChoice">E1 빌드</label>
+        <select id="runChoice"></select>
+        <span id="runProgress" class="sub"></span>
+      </div>
+      <div role="status" id="alert" hidden></div>
+      <div id="modelTabs" hidden>
+        <a href="#models">실행 분석</a>
+        <a href="#models?tab=events">전체 이벤트</a>
+        <a href="#models?tab=monitor">모델 · 학습 · KPI</a>
+      </div>
+      <section id="traceDesk" aria-label="실행 분석" hidden>
+        <div id="traceStats"></div>
+        <div class="trace-split">
+          <section class="trace-browser" aria-label="추적 목록">
+            <div class="trace-tools">
+              <div class="bar">
+                <h2>
+                  실행 목록
+                  <small id="traceCount"></small>
+                </h2>
+                <button id="issuesOnly" aria-pressed="false">문제만</button>
+              </div>
+              <label>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="10" cy="10" r="6" />
+                  <path d="m15 15 6 6" />
+                </svg>
+                <input
+                  id="traceQuery"
+                  type="search"
+                  placeholder="모델, 도구, 추적 ID"
+                  aria-label="실행 검색"
+                  maxlength="100"
+                  autocomplete="off"
+                />
+              </label>
+            </div>
+            <div id="traceList"></div>
+          </section>
+          <section id="traceFocus" aria-label="선택한 실행"></section>
+        </div>
+      </section>
+      <div id="agentScope" hidden>
+        <select id="scope" aria-label="분석 업무"></select>
+        <span class="sub">업무별로 필수 단계와 도구 사용을 확인합니다.</span>
+      </div>
+      <section id="stats" aria-label="주요 지표"></section>
+      <section id="visual" aria-label="실행 추이"></section>
+      <section class="panel" id="log">
+        <div class="bar">
+          <h2>
+            <span id="logTitle">실행 로그</span>
+            <span id="count"></span>
+          </h2>
+          <div class="actions">
+            <input
+              id="runSearch"
+              type="search"
+              aria-label="실행 ID 검색"
+              placeholder="실행 ID 검색"
+              maxlength="12"
+              autocomplete="off"
+              hidden
+            />
+            <select id="task" aria-label="업무 필터"></select>
+            <select id="result" aria-label="상태 필터"></select>
+          </div>
+        </div>
+        <div class="scroll">
+          <table>
+            <thead id="columns"></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <footer>
+          <span id="range"></span>
+          <div>
+            <button id="prev">이전</button>
+            <button id="next">다음</button>
+          </div>
+        </footer>
+      </section>
+      <section id="connect" class="info" hidden></section>
+      <p id="note"></p>
+    </main>
+    <dialog id="drawer" aria-labelledby="detailTitle">
+      <div class="bar">
+        <h2 id="detailTitle"></h2>
+        <button id="close" aria-label="닫기">×</button>
+      </div>
+      <div id="detail"></div>
+    </dialog>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "name": "llmops",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "start": "cargo run --release --locked --bin reef",
+    "bench": "bun scripts/bench.ts",
+    "simulate": "bun scripts/simulate.ts",
+    "review": "bun scripts/review.ts export",
+    "evaluate": "bun scripts/review.ts score",
+    "test": "cargo test --locked && bun test",
+    "typecheck": "tsc --noEmit",
+    "start:legacy": "bun server.ts",
+    "test:native": "cargo test --locked",
+    "build:native": "cargo build --release --locked --bin reef"
+  },
+  "devDependencies": {
+    "@types/bun": "1.5.0",
+    "typescript": "5.9.3"
+  }
+}

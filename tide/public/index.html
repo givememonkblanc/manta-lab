@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#087e71" />
+    <title>Tide · Fin 개발 현황</title>
+    <link rel="icon" href="/tide.svg" />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <div id="layout">
+      <aside id="side"></aside>
+      <div id="content">
+        <header id="crumb"></header>
+        <main id="main" aria-live="polite"><p>Reef 기록을 읽고 있습니다…</p></main>
+      </div>
+    </div>
+    <button id="shade" aria-label="메뉴 닫기" data-act="menu"></button>
+    <dialog id="drawer" aria-labelledby="drawer-title"></dialog>
+    <div id="toast" role="status"></div>
+  </body>
+</html>

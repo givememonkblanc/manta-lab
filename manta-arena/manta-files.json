@@ -1,0 +1,5 @@
+{
+  "revision-feed-bug": "def solve(p):\n    latest = {}\n    for k, rev, v in p:\n        if k not in latest or rev >= latest[k][0]:\n            latest[k] = (rev, v)\n    return [[k, v] for k, (_, v) in sorted(latest.items()) if v is not None]\n",
+  "weighted-cycle-bug": "def solve(p):\n    weights,queues,budget=p\n    used=[0]*len(weights)\n    out=[]\n    while len(out)<budget:\n        before=len(out)\n        for i,q in enumerate(weights):\n            for _ in range(1):\n                if used[i]==len(queues[i]) or len(out)==budget:\n                    break\n                out.append([i,queues[i][used[i]]])\n                used[i]+=1\n        if len(out)==before:\n            break\n    return [out,used]\n",
+  "blackout-gaps-bug": "def solve(p):\n    lo,hi,minimum,blocks = p\n    pos,out=lo,[]\n    for x,y in sorted(blocks):\n        a,b=max(lo,x),min(hi,y)\n        if a >= b:\n            continue\n        if a-pos > minimum:\n            out.append([pos,a])\n        pos = max(pos,b)\n    if hi-pos >= minimum:\n        out.append([pos,hi])\n    return out\n"
+}

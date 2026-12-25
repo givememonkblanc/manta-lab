@@ -1,0 +1,20 @@
+Manta Lab
+Copyright 2026 Manta contributors
+
+The root Apache License, Version 2.0 covers original software and
+documentation unless a component or file carries separate terms.
+
+Component boundaries
+  rustcode/eval/   MIT, see rustcode/LICENSE (benchmark fixtures extracted from Manta Core)
+  fin/             Not included. Fin is MIT, see LICENSES/fin-MIT.txt.
+
+Derived materials
+  manta-arena/manta-files.json and manta-arena/fin-tools.json
+    Derived from Core and Fin. Keep both MIT notices (LICENSES/) with these extracts.
+  manta-coral/fixtures.json
+    Includes Core coding prompts and starting files, Fin routing examples
+    and Arena evaluation cases. Keep the Core and Fin MIT notices with
+    the derived material. The Fin Hard manifest contains hashes and counts.
+
+Dependencies installed separately remain subject to their upstream terms.
+This snapshot excludes execution logs, private evaluator data and user stores.

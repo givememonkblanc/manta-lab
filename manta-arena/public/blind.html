@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Manta Arena</title>
+    <link rel="icon" href="/manta.svg" />
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="#battle"
+          ><img src="/manta.svg" width="36" height="36" alt="" />Manta <b>Arena</b></a
+        >
+        <nav>
+          <a href="#battle"><i data-i="duel"></i>대결</a><a href="#ranking"><i data-i="trophy"></i>리더보드</a
+          ><a href="#history"><i data-i="time"></i>대결 기록</a>
+        </nav>
+        <button class="models" id="pick">
+          <i data-i="tune"></i><span id="poolLabel">모델 선택</span><i data-i="down"></i>
+        </button>
+      </div>
+    </header>
+    <main class="wrap">
+      <div id="alert" role="alert" hidden></div>
+      <section id="battle">
+        <div class="hero">
+          <div>
+            <div class="kicker"><span></span> BLIND MATCH</div>
+            <h1>블라인드 대결</h1>
+            <p>같은 질문, 두 개의 답변. 더 나은 답변에 투표하세요.</p>
+          </div>
+        </div>
+        <div class="prompt panel">
+          <div class="row">
+            <div class="label"><i data-i="bubble"></i>질문 <small id="category">논리</small></div>
+            <div class="cluster" id="promptTools">
+              <button id="shuffle" class="link"><i data-i="shuffle"></i>다른 질문</button
+              ><button class="link" id="import"><i data-i="paste"></i>답변 가져오기</button>
+            </div>
+            <button class="link" id="skip" hidden><i data-i="skip"></i>건너뛰기</button>
+            <button class="link" id="again" hidden><i data-i="refresh"></i>같은 질문 다시</button>
+          </div>
+          <p id="asked" hidden></p>
+          <form id="ask">
+            <textarea
+              id="question"
+              rows="2"
+              aria-label="질문"
+              maxlength="4000"
+              required
+              placeholder="두 모델에게 보낼 질문을 입력하세요."
+            >
+1부터 100까지의 수를 모두 적으면 숫자 9는 총 몇 번 등장할까요? 두 문장 이내로 풀이도 설명해 주세요.</textarea
+            >
+            <button class="primary" id="go"><i data-i="play"></i>대결 시작</button>
+          </form>
+          <div class="note" id="consent" hidden>
+            선택한 추가 공급자에 질문이 전송되며 API 비용이 발생할 수 있습니다.
+          </div>
+        </div>
+        <div class="pair">
+          <article class="panel a" id="left"></article>
+          <span class="vs">VS</span>
+          <article class="panel b" id="right"></article>
+        </div>
+        <div id="voteBar" hidden>
+          <div class="voteTitle">어떤 답변이 더 좋은가요?</div>
+          <div class="choices">
+            <button data-vote="a"><i data-i="up"></i>A가 더 좋아요</button>
+            <button data-vote="tie"><i data-i="equal"></i>비슷해요</button>
+            <button data-vote="bad"><i data-i="thumbDown"></i>둘 다 아쉬워요</button>
+            <button data-vote="b"><i data-i="up"></i>B가 더 좋아요</button>
+          </div>
+        </div>
+        <div class="row panel result" id="summary" hidden>
+          <span id="verdict"></span><button class="primary" id="next">다음 대결<i data-i="next"></i></button>
+        </div>
+        <p class="foot" id="privacy">
+          <i data-i="lock"></i>투표가 끝나면 모델 이름과 응답 시간이 공개됩니다.
+        </p>
+      </section>
+      <section id="ranking" hidden>
+        <h1>리더보드</h1>
+        <p>이 기기에서 투표한 API 대결의 Elo 순위입니다. 초기 점수는 1,000점입니다.</p>
+        <div class="panel scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>순위</th>
+                <th>모델</th>
+                <th>Elo</th>
+                <th>승</th>
+                <th>패</th>
+                <th>무승부</th>
+                <th>둘 다 아쉬움</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+          <div class="empty" id="noRank">첫 API 대결에 투표하면 여기에 순위가 표시됩니다.</div>
+        </div>
+        <p class="foot">
+          무승부는 각 0.5승으로 계산합니다. 둘 다 아쉬움은 점수에 반영하지 않습니다. 표본이 적으면 순위가 크게
+          바뀔 수 있습니다.
+        </p>
+      </section>
+      <section id="history" hidden>
+        <div class="row">
+          <h1>대결 기록</h1>
+          <button id="export"><i data-i="download"></i>JSONL 저장</button>
+        </div>
+        <p>
+          완료한 최근 100개 대결을 다시 볼 수 있습니다. 내보내기에는 모든 완료 대결의 질문과 답변이
+          포함됩니다.
+        </p>
+        <div id="records"></div>
+      </section>
+    </main>
+    <dialog id="models">
+      <div class="row">
+        <h2>대결 모델 선택</h2>
+        <button class="close" aria-label="닫기">✕</button>
+      </div>
+      <p>둘을 고르면 지정 대결, 셋 이상이면 매번 두 모델을 무작위로 뽑습니다.</p>
+      <form id="selection">
+        <div id="available"></div>
+        <details open>
+          <summary>Claude · GPT · Gemini 및 다른 모델 연결</summary>
+          <p>
+            서버의 환경 변수에 API 키와 모델 ID를 설정한 뒤 Arena를 다시 실행하세요. 여러 ID는 쉼표로
+            구분합니다.
+          </p>
+          <div id="providers"></div>
+          <p>API 없이 비교하려면 새 대결의 ‘답변 가져오기’를 사용하세요.</p>
+        </details>
+        <button class="primary wide">선택 적용</button>
+      </form>
+    </dialog>
+    <dialog id="manual">
+      <div class="row">
+        <h2>답변 가져오기</h2>
+        <button class="close" aria-label="닫기">✕</button>
+      </div>
+      <p>다른 채팅 서비스의 답변을 붙여 넣으세요. 순서는 섞이며 이 대결은 리더보드에서 제외됩니다.</p>
+      <form id="paste">
+        <label>질문<textarea name="prompt" required maxlength="4000"></textarea></label>
+        <label>첫 번째 모델<input name="model1" required maxlength="160" placeholder="예: Claude" /></label
+        ><textarea
+          name="answer1"
+          required
+          aria-label="첫 번째 답변"
+          maxlength="30000"
+          placeholder="첫 번째 답변"
+        ></textarea>
+        <label>두 번째 모델<input name="model2" required maxlength="160" placeholder="예: Qwen" /></label
+        ><textarea
+          name="answer2"
+          required
+          aria-label="두 번째 답변"
+          maxlength="30000"
+          placeholder="두 번째 답변"
+        ></textarea>
+        <button class="primary wide">순서 섞고 비교하기</button>
+      </form>
+    </dialog>
+    <dialog id="detail">
+      <div class="row">
+        <h2>대결 상세</h2>
+        <button class="close" aria-label="닫기">✕</button>
+      </div>
+      <div id="detailBody"></div>
+    </dialog>
+  </body>
+</html>

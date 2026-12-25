@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 600 200" fill="none">
+<defs>
+ <radialGradient id="stage"><stop stop-color="#8282ff" stop-opacity=".8"/><stop offset="1" stop-color="#4849ed" stop-opacity="0"/></radialGradient>
+ <linearGradient id="ice" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#eefeff"/><stop offset=".4" stop-color="#70faff"/><stop offset="1" stop-color="#3687fa"/></linearGradient>
+ <linearGradient id="violet" x1=".2" y1="0" x2=".8" y2="1"><stop stop-color="#fff3ff"/><stop offset=".45" stop-color="#df98ff"/><stop offset="1" stop-color="#7840ff"/></linearGradient>
+ <linearGradient id="streak"><stop stop-color="white" stop-opacity="0"/><stop offset="1" stop-color="white"/></linearGradient>
+ <pattern id="dots" width="19" height="19" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".9" fill="#bddbff" opacity=".35"/></pattern>
+ <g id="ray">
+  <path d="M209 108C156 105 134 151 55 146Q132 157 210 114" fill="currentColor"/>
+  <path d="M239 67L278 66L262 83L275 100L253 98Q228 98 216 126L162 185L171 130L188 108L145 100L75 22L166 50L220 74Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+  <path d="M76 22L180 84L220 74L166 50Z" fill="#fff" opacity=".47"/>
+  <path d="M76 22L146 100L180 84Z" fill="#112b8e" opacity=".37"/>
+  <path d="M146 100L180 84L230 94L188 108Z" fill="#0e206e" opacity=".65"/>
+  <path d="M171 130L188 108L230 94L162 185Z" fill="#0d2578" opacity=".55"/>
+  <path d="M162 185L216 126L230 94Z" fill="#252c90" opacity=".24"/>
+  <path d="M180 84L220 74L260 82L230 94Z" fill="#fff" opacity=".28"/>
+  <path d="M220 74L239 67L278 66L253 77Z" fill="#fff" opacity=".55"/>
+  <path d="M230 94L260 82L275 100L252 97L243 99L216 126Z" fill="#151482" opacity=".42"/>
+  <path d="M241 83L254 80L248 86L241 86Z" fill="#16165f"/>
+  <path d="M245 84L251 82" stroke="white" stroke-width="1.3"/>
+  <path d="M190 75L112 41M222 109L172 173" stroke="white" opacity=".7"/>
+  <path d="M14 88L123 78M50 122L150 109M60 66L116 64M0 163L100 137" stroke="url(#streak)" opacity=".6"/>
+ </g>
+</defs>
+<ellipse cx="310" cy="100" rx="295" ry="174" fill="url(#stage)"/>
+<path fill="url(#dots)" d="M30 0H600V200H30Z"/>
+<g stroke="#b2cbff" opacity=".23"><circle cx="310" cy="100" r="77"/><circle cx="310" cy="100" r="93" stroke-dasharray="3 7"/><circle cx="310" cy="100" r="147"/><ellipse cx="310" cy="100" rx="304" ry="67" transform="rotate(-12 310 100)"/></g>
+<use xlink:href="#ray" color="#73fcff" fill="url(#ice)" transform="translate(10 8)"/>
+<use xlink:href="#ray" color="#e39cff" fill="url(#violet)" transform="translate(610 8) scale(-1 1)"/>
+<path d="M328 42L285 107H309L292 158L338 87L314 90Z" fill="#f5f3ff"/>
+<g fill="#b2ffff"><path d="M110 106l2 6 6 2-6 2-2 6-2-6-6-2 6-2ZM382 148l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/><circle cx="200" cy="26" r="2"/><circle cx="513" cy="113" r="2"/><circle cx="247" cy="156" r="2"/><circle cx="368" cy="40" r="2"/></g>
+</svg>

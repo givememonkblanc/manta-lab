@@ -1,0 +1,31 @@
+import { expect, test } from "bun:test";
+import { ActionTurn } from "../src/server/brain/action-turn";
+const url = "https://tide.invalid/stock";
+function resume(phrase: string, tail = "4분마다 확인해.") {
+  const next = new ActionTurn(url + " 에 " + phrase + " 알림을 보내줘. " + tail, () => true).resumeAction();
+  return next && { name: next.tool, ...JSON.parse(next.data!) };
+}
+for (const [text, keyword, kind] of [
+  ["재입고 문구가 나타나면", "재입고", "keyword_present"],
+  ["모집중 문구가 사라지면", "모집중", "keyword_absent"],
+  ["“재입고” 문구가 나타나면", "재입고", "keyword_present"],
+  ["‘매진’이 사라지면", "매진", "keyword_absent"],
+])
+  test(text, () =>
+    expect(resume(text)).toEqual({ name: "watcher_add", url, targetValue: keyword, kind, intervalSec: 240 }),
+  );
+for (const text of [
+  "지정할 문구가 나타나면",
+  "문구가 나타나면",
+  "판매 또는 품절 문구가 나타나면",
+  "재입고 문구가 나타나면 또는 매진 문구가 사라지면",
+  "재입고 문구가 나타나면 등록하지 말고",
+])
+  test(text, () => expect(resume(text)).toBeUndefined());
+for (const tail of [
+  "5초마다 확인해.",
+  "4분마다 확인해. 감시하지 마세요.",
+  "4분마다 확인해. 1분마다 확인해.",
+  "4분마다 확인해. " + url,
+])
+  test(tail, () => expect(resume("재입고 문구가 나타나면", tail)).toBeUndefined());

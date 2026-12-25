@@ -1,0 +1,10 @@
+{
+  "name": "manta-arena",
+  "version": "0.3.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "scripts": {
+    "start": "bun server.js",
+    "test": "bun test"
+  }
+}

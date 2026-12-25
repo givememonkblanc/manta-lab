@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+export PATH="$HOME/.bun/bin:$PATH"
+umask 077
+exec bun server.js

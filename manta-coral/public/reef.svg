@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 200" fill="none">
+ <defs>
+  <linearGradient id="sea" x1="0" y1="0" x2="1" y2=".14">
+   <stop stop-color="#fff4ee" stop-opacity="0"/><stop offset=".58" stop-color="#ffd9c6"/><stop offset="1" stop-color="#ffc6b1"/>
+  </linearGradient>
+  <linearGradient id="sun" x2="0" y2="1">
+   <stop stop-color="#fff9db"/><stop offset="1" stop-color="#ffede0" stop-opacity=".22"/>
+  </linearGradient>
+  <linearGradient id="wing" x2=".38" y2="1">
+   <stop stop-color="#633b56"/><stop offset=".7" stop-color="#3d2944"/><stop offset="1" stop-color="#773c54"/>
+  </linearGradient>
+  <path id="fish" d="M0 0q6-6 14-1l5-3-1 4 1 4-5-3Q7 6 0 0" fill="currentColor"/>
+  <g id="twig" stroke="currentColor" stroke-linecap="round">
+   <path stroke-width="5.6" d="M0 0Q3-15-5-26T-8-51M-4-25q12-7 13-22M-8-34q-16 0-17-15"/>
+   <path stroke-width="4" d="M-9-41q11-7 8-19M-20-39q-1-11 3-18M-25-47l-6-7m5 6 1-12M8-40q13-4 12-15M9-47l-1-7M-2-56l5-9M-8-49l-5-11M19-47l7-3"/>
+  </g>
+  <g id="fan">
+   <path stroke="currentColor" stroke-linecap="round" d="M-5 0Q-2-32-12-48T-20-86M-5-19q31-16 36-57M-9-33q-42-7-45-40" stroke-width="10"/>
+   <use href="#twig" transform="translate(-18 -68) rotate(-17) scale(1.05)"/>
+   <use href="#twig" transform="translate(-15 -56) rotate(25) scale(.82)"/>
+   <use href="#twig" transform="translate(-50 -58) rotate(-35) scale(.9)"/>
+   <use href="#twig" transform="translate(-40 -49) rotate(-74) scale(.68)"/>
+   <use href="#twig" transform="translate(28 -59) rotate(25) scale(1.16)"/>
+   <use href="#twig" transform="translate(16 -36) rotate(61) scale(.79)"/>
+  </g>
+  <path id="grass" fill="currentColor" d="M0 0q-10-25-40-46Q-14-42-5-19q-5-48-25-69Q-5-70 2-36q-5-28 4-69 10 42 3 77 12-36 31-43Q22-54 11-12q11-22 29-23Q23-18 18 0Z"/>
+  <g id="ray">
+   <path d="M69 31q38-17 92-21C140 17 119 32 112 47l-7 9-33-7Z" fill="#88445a"/>
+   <path d="M68 33q34-16 93-23-37 8-64 28" fill="#5b324c"/>
+   <path d="M91 53c34 3 74 17 135 3-39 14-95 6-134 1" fill="#4e2d46"/>
+   <path d="M12 34q-3-5-11-3 6-5 18-2l18-3q27-6 58 14l20 13q4 3-4 5-28 1-56 6Q32 69 13 51l-11 2q-5 0 2-6l5-6Z" fill="url(#wing)"/>
+   <path d="M4 51q9-13 27-7 7 10 26 18Q36 70 15 54Z" fill="#fff4e5"/>
+   <path d="M20 47q28-10 53-4l39 12q-27 4-45 19C49 91 16 109-7 112q24-17 30-39 4-13-3-26" fill="url(#wing)"/>
+   <path d="M-7 112q24-18 30-39 4-11 0-19 7 16-2 33-9 13-28 25" fill="#ae6070"/>
+   <path d="M13 41q-2 6-12 9M37 34q13-5 29 2" stroke="#bf7580" stroke-width="1.6" stroke-linecap="round"/>
+   <g fill="#ffe5cb"><circle cx="17" cy="37" r="1.8"/><circle cx="51" cy="46" r="2.1"/><circle cx="56" cy="50" r="1.5"/><circle cx="66" cy="47" r="1.4"/><circle cx="45" cy="51" r="1.3"/><circle cx="58" cy="43" r="1.1"/><circle cx="73" cy="49" r=".9"/><circle cx="48" cy="57" r=".85"/></g>
+  </g>
+ </defs>
+ <path fill="url(#sea)" d="M0 0h640v200H0z"/>
+ <circle cx="342" cy="113" r="89" fill="url(#sun)"/>
+ <g stroke="#fff" opacity=".52">
+  <path d="M36 114C225 128 196-21 436 24s201 20 228-9M-6 111C178 149 213-3 409 28s166 51 260 10"/>
+  <path d="M62 160C222 174 225 77 401 90s190-54 246-64M110 183C271 180 286 99 409 108s175-42 245-61"/>
+  <circle cx="227" cy="41" r="4"/><circle cx="218" cy="30" r="2"/><circle cx="476" cy="78" r="3.5"/><circle cx="494" cy="56" r="6"/><circle cx="549" cy="32" r="3"/>
+ </g>
+ <g fill="#fff9e7">
+  <circle cx="203" cy="66" r="2"/><circle cx="250" cy="87" r="3"/><circle cx="288" cy="39" r="2"/><circle cx="322" cy="27" r="1.8"/><circle cx="453" cy="106" r="3"/><circle cx="468" cy="45" r="2"/><circle cx="503" cy="91" r="2"/><circle cx="553" cy="47" r="1.7"/><circle cx="269" cy="148" r="4"/><circle cx="219" cy="132" r="2"/>
+ </g>
+ <g color="#cc7169">
+  <use href="#fish" transform="translate(154 104) rotate(-8) scale(.88)"/>
+  <use href="#fish" transform="translate(189 98) rotate(-15) scale(.67)"/>
+  <use href="#fish" transform="translate(176 115) rotate(-12) scale(.57)"/>
+  <use href="#fish" transform="translate(210 111) rotate(-8) scale(.78)"/>
+  <use href="#fish" transform="translate(238 106) rotate(-6) scale(.44)"/>
+  <use href="#fish" transform="translate(453 29) rotate(7) scale(.68)"/>
+  <use href="#fish" transform="translate(476 19) rotate(6) scale(.5)"/>
+ </g>
+ <use href="#ray" transform="translate(276 41) rotate(-8) scale(.95)"/>
+ <g color="#ffb69f">
+  <use href="#fan" transform="translate(615 163) rotate(-13) scale(1.28)"/>
+  <use href="#fan" transform="translate(228 220) scale(.56)"/>
+  <use href="#grass" transform="translate(399 210) scale(.84)"/>
+ </g>
+ <path d="M39 200Q147 180 231 189T417 167Q532 100 640 114V200Z" fill="#ffbaa4"/>
+ <path d="M125 200Q225 161 321 187T498 156Q590 105 640 148V200Z" fill="#ff9786"/>
+ <use href="#fan" color="#fb7669" transform="translate(504 203) rotate(-17) scale(.89)"/>
+ <use href="#grass" color="#fa7765" transform="translate(164 213) scale(.52)"/>
+ <use href="#grass" color="#e44c53" transform="translate(559 198) rotate(14) scale(.97)"/>
+ <use href="#fan" color="#eb5254" transform="translate(620 198) rotate(3) scale(1.25)"/>
+ <path fill="#cc3b51" d="M326 200q82-23 126-15t106-24q36-23 84-15v54Z"/>
+ <use href="#fan" color="#bd364f" transform="translate(541 232) rotate(-23) scale(.75)"/>
+ <use href="#grass" color="#89334c" transform="translate(617 222) rotate(-19) scale(1.15)"/>
+ <use href="#grass" color="#b1324c" transform="translate(355 204) rotate(-18) scale(.4)"/>
+ <use href="#twig" color="#ff6e62" transform="translate(439 222) rotate(-9) scale(.93)"/>
+ <use href="#twig" color="#ff9270" transform="translate(587 218) rotate(-11) scale(1.1)"/>
+ <path fill="#8c3046" d="M415 200q50-18 85-9t70-7q41-17 70-15v31Z"/>
+</svg>

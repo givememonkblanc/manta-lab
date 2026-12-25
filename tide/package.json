@@ -1,0 +1,20 @@
+{
+  "name": "tide",
+  "version": "0.3.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "start": "cargo run --release --locked --bin tide",
+    "test": "cargo test --locked && bun test --timeout 30000",
+    "typecheck": "tsc --noEmit",
+    "readiness": "bun scripts/readiness.ts",
+    "start:legacy": "bun server.ts",
+    "test:native": "cargo test --locked",
+    "build:native": "cargo build --release --locked --bin tide"
+  },
+  "devDependencies": {
+    "@types/bun": "1.5.0",
+    "typescript": "5.9.3"
+  }
+}
