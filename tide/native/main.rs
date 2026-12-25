@@ -23,6 +23,7 @@ use tokio::{
 };
 mod agent;
 mod fleet;
+mod flywheel;
 mod jobs;
 mod report;
 mod rust_ci;
@@ -180,7 +181,7 @@ impl App {
         }
         let live = self.live.lock().unwrap();
         Ok(
-            json!({"report":report,"fleet":fleet,"recovery":{"enabled":self.recover,"history":history},"diagnostics":live.diagnostics,"recheck":live.recheck,"online":live.online,"busy":self.busy.load(Ordering::Acquire),"reef":origin(self.reef),"suites":SUITES,"codex":codex().is_some(),"loop":{"coral":self.coral,"arena":self.arena,"models":{"local":LOCAL,"external":EXTERNAL},"counts":counts},"runs":runs}),
+            json!({"report":report,"fleet":fleet,"recovery":{"enabled":self.recover,"history":history},"diagnostics":live.diagnostics,"recheck":live.recheck,"online":live.online,"busy":self.busy.load(Ordering::Acquire),"reef":origin(self.reef),"suites":SUITES,"codex":codex().is_some(),"loop":{"coral":self.coral,"arena":self.arena,"models":{"local":flywheel::local_model(),"external":flywheel::external_model()},"counts":counts},"runs":runs}),
         )
     }
 }
@@ -276,6 +277,18 @@ async fn route(a: Arc<App>, req: Request) -> Result<Response> {
             ))
         }
         "/api/runs" => a.start(body),
+        "/api/flywheel" => {
+            let min_pass = body["minPass"].as_f64().unwrap_or(1.0);
+            let timeout_secs = body["timeoutSecs"].as_u64().unwrap_or(120).clamp(5, 600);
+            let cmd = body["cmd"].as_str().map(str::to_owned);
+            let preds = body["predictions"].as_str().map(PathBuf::from);
+            let bin = flywheel::default_arena_bin();
+            let res = tokio::task::spawn_blocking(move || {
+                flywheel::run_gate(&bin, preds.as_deref(), cmd.as_deref(), min_pass, timeout_secs)
+            })
+            .await??;
+            Ok(reply(res))
+        }
         _ => a.decision(&path, &body),
     }
 }

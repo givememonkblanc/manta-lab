@@ -47,7 +47,7 @@ struct Relay {
     client: reqwest::Client,
 }
 fn restrict(body: &mut V, first: bool) -> Result<()> {
-    ensure!(body["model"] == EXTERNAL && body["messages"].is_array());
+    ensure!(body["model"] == crate::flywheel::external_model() && body["messages"].is_array());
     if first {
         let tools = body["tools"].as_array_mut().context("tools")?;
         tools.retain(|t| t["function"]["name"] == "read_file");
@@ -272,7 +272,7 @@ pub async fn manta(app: &App, folder: &Path, issue: &V, l: &mut V) -> Result<V> 
             "--base-url",
             &url,
             "--model",
-            EXTERNAL,
+            &crate::flywheel::external_model(),
             "--plan",
             "-p",
             &prompt,

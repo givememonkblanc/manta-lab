@@ -91,3 +91,22 @@ fn serving_only_exposes_valid_aggregate_routing_counts() {
     metrics["models"][0]["adaptiveQuality"] = json!(-1);
     assert!(serving_counters(&metrics).is_err());
 }
+
+#[test]
+fn trajectory_export_filters_unredacted_secrets_fail_closed() {
+    let dir = std::env::temp_dir().join(format!("reef-traj-test-{}", id()));
+    fs::create_dir_all(&dir).unwrap();
+    let file = dir.join("trajectories.jsonl");
+    fs::write(
+        &file,
+        "{\"trace\":\"t1\",\"prompt\":\"fix ttl bug\",\"response\":\"patched\"}\n\
+         {\"trace\":\"t2\",\"prompt\":\"use sk-proj-1234567890abcdef123456\",\"response\":\"nope\"}\n\
+         not-json\n",
+    )
+    .unwrap();
+    let exported = export_trajectories(&file, 100).unwrap();
+    assert_eq!(exported["count"], 1);
+    assert_eq!(exported["skippedSecrets"], 1);
+    assert_eq!(exported["records"][0]["trace"], "t1");
+    let _ = fs::remove_dir_all(&dir);
+}

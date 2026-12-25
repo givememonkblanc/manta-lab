@@ -329,6 +329,25 @@ async fn handle(
         return Ok(match path {
             "/api/health" => json(json!({"service":"reef","runtime":"rust"})),
             "/api/training" => json(V::Array(training(&app.dir.join("training")))),
+            "/api/trajectories" if !authorized() => status(401),
+            "/api/trajectories" => {
+                let limit = params
+                    .get("limit")
+                    .and_then(|v| v.parse::<usize>().ok())
+                    .unwrap_or(500);
+                let path = trajectory_path();
+                let data = export_trajectories(&path, limit)?;
+                if params.get("format").map(String::as_str) == Some("jsonl") {
+                    let mut out = String::new();
+                    for row in arr(&data["records"]) {
+                        out.push_str(&row.to_string());
+                        out.push('\n');
+                    }
+                    ([("content-type", "application/x-ndjson; charset=utf-8")], out).into_response()
+                } else {
+                    json(data)
+                }
+            }
             "/api/diagnostics" => json(audit::diagnostics(app.db.hops(None)?)),
             "/api/serving" => serving(&app).await.unwrap_or_else(|_| status(503)),
             "/api/fin/status" if !authorized() => status(401),
@@ -417,6 +436,68 @@ async fn handle(
     }
     gateway::forward(app, h, body).await
 }
+fn trajectory_path() -> PathBuf {
+    for key in ["REEF_TRAJECTORY_FILE", "MANTA_TRAJECTORY_FILE"] {
+        if let Ok(raw) = std::env::var(key)
+            && !raw.trim().is_empty()
+        {
+            return PathBuf::from(raw);
+        }
+    }
+    let home = std::env::var_os("HOME")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from("."));
+    home.join(".local/state/manta/trajectories.jsonl")
+}
+
+fn contains_unredacted_secret(line: &str) -> bool {
+    const MARKERS: &[&str] = &[
+        "sk-ant-",
+        "sk-proj-",
+        "ghp_",
+        "gho_",
+        "github_pat_",
+        "AKIA",
+        "BEGIN PRIVATE KEY",
+        "BEGIN RSA PRIVATE KEY",
+    ];
+    MARKERS.iter().any(|m| line.contains(m))
+}
+
+pub(crate) fn export_trajectories(path: &Path, limit: usize) -> Result<V> {
+    if !path.is_file() {
+        return Ok(json!({"count": 0, "skippedSecrets": 0, "records": []}));
+    }
+    let raw = fs::read_to_string(path)?;
+    let mut records = Vec::new();
+    let mut skipped_secrets = 0usize;
+    for line in raw.lines() {
+        let trimmed = line.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        if contains_unredacted_secret(trimmed) {
+            skipped_secrets += 1;
+            continue;
+        }
+        if let Ok(val) = serde_json::from_str::<V>(trimmed)
+            && val.is_object()
+        {
+            records.push(val);
+        }
+    }
+    let cap = limit.clamp(1, 5_000);
+    if records.len() > cap {
+        let drain_to = records.len() - cap;
+        records.drain(..drain_to);
+    }
+    Ok(json!({
+        "count": records.len(),
+        "skippedSecrets": skipped_secrets,
+        "records": records,
+    }))
+}
+
 fn path_kind(uri: &Uri) -> &str {
     uri.path().rsplit('/').next().unwrap_or("")
 }

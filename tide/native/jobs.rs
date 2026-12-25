@@ -207,7 +207,11 @@ impl App {
                     "local" => {}
                     _ => return Ok(error(400, "평가 범위를 선택하세요.")),
                 }
-                let model = if scope == "local" { LOCAL } else { EXTERNAL };
+                let model = if scope == "local" {
+                    crate::flywheel::local_model()
+                } else {
+                    crate::flywheel::external_model()
+                };
                 r["loop"] = json!({"scope":scope,"model":format!("Remora · {model}"),"cases":[]});
                 if !b["reuse"].is_null() {
                     let p = Self::load(&self.db(), s(&b["reuse"]))?;

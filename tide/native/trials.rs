@@ -137,7 +137,14 @@ impl App {
         let reuse = !l["reuse"].is_null();
         ensure!(l["scope"] != "candidate" || reuse);
         let external = l["scope"] != "local";
-        let model = format!("Remora · {}", if external { EXTERNAL } else { LOCAL });
+        let model = format!(
+            "Remora · {}",
+            if external {
+                crate::flywheel::external_model()
+            } else {
+                crate::flywheel::local_model()
+            }
+        );
         let d = l["dataset"].clone();
         let info = self.request(false, "fit", None).await?;
         ensure!(
