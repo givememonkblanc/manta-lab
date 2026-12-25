@@ -1,4 +1,8 @@
 import { test, expect } from "bun:test";
+import { spawnSync } from "node:child_process";
+// These tests run real red/green checks inside bubblewrap. Skip where it cannot run (e.g. hosted CI).
+const sandbox = spawnSync("/usr/bin/bwrap", ["--ro-bind", "/", "/", "--unshare-pid", "true"]).status === 0;
+
 import { start as serveCoral } from "../../manta-coral/server.js";
 import { openStore } from "../../manta-coral/store.js";
 import { start as serveArena } from "../../manta-arena/server.js";
@@ -98,7 +102,7 @@ test("real Coral and Arena pin one version, refuse drift, incomplete runs and ex
   }
 });
 
-test("Coral → Arena → installed Manta CLI → actual isolated red and green tests with model fixtures", async () => {
+test.skipIf(!sandbox)("Coral → Arena → installed Manta CLI → actual isolated red and green tests with model fixtures", async () => {
   const dir = mkdtempSync(join(tmpdir(), "tide-manta-"));
   const file = "src/server/manta/engine.ts",
     source = "export const limit=(n:number)=>n;\n";

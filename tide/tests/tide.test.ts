@@ -1,6 +1,10 @@
 import { makeFin } from "./fixture";
 import { models } from "../src/loop";
 import { test, expect, afterEach } from "bun:test";
+import { spawnSync } from "node:child_process";
+// These tests run real red/green checks inside bubblewrap. Skip where it cannot run (e.g. hosted CI).
+const sandbox = spawnSync("/usr/bin/bwrap", ["--ro-bind", "/", "/", "--unshare-pid", "true"]).status === 0;
+
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { mkdtempSync, readFileSync, writeFileSync, rmSync, symlinkSync } from "node:fs";
@@ -106,7 +110,7 @@ test("local-only API, explicit consent, cached read during Reef outage", async (
     app.close();
   }
 });
-test("proposal passes a real red/green check in bwrap and yields an applicable patch after approval only", async () => {
+test.skipIf(!sandbox)("proposal passes a real red/green check in bwrap and yields an applicable patch after approval only", async () => {
   const config = fixture();
   const app = createApp(
     config,
