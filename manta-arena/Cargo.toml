@@ -1,0 +1,27 @@
+[package]
+license = "Apache-2.0"
+name = "arena"
+version = "0.3.0"
+edition = "2024"
+publish = false
+
+[[bin]]
+name = "arena"
+path = "native/main.rs"
+
+[dependencies]
+axum = "0.8"
+libc = "0.2"
+rand = "0.9"
+regex = "1"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+rusqlite = { version = "0.37", features = ["bundled"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+sha2 = "0.10"
+tokio = { version = "1", features = ["full"] }
+tokio-util = "0.7"
+url = "2"
+uuid = { version = "1", features = ["v4"] }
+
+[dev-dependencies]
+tempfile = "3"

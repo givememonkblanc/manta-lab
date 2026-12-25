@@ -7,8 +7,8 @@ Keep changes focused and include a regression test for behavioral changes. Descr
 | Directory | Checks from that directory |
 |---|---|
 | llmops, tide | `cargo test --locked && bun install --frozen-lockfile && bun run typecheck && bun test` |
-| manta-arena | `bun test && bun verify.js` |
-| manta-coral | `bun test && bun test ./tests/arena-integration.js && bun sources.js` |
+| manta-arena | `cargo test --locked && bun test && bun verify.js` |
+| manta-coral | `cargo test --locked && bun test && bun test ./tests/arena-integration.js && bun sources.js` |
 
 Clone Fin into `fin/` first (see README). Coral, Arena and Tide read sibling directories, so keep the repository layout intact.
 

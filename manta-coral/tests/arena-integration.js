@@ -1,4 +1,8 @@
 import { test, expect } from 'bun:test'
+import { spawn, spawnSync } from 'node:child_process'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { start as serveCoral } from '../server.js'
 import { openStore, jsonl } from '../store.js'
 import { start as serveArena } from '../../manta-arena/server.js'
@@ -7,10 +11,71 @@ import { createArena } from '../../manta-arena/arena.js'
 import { suite, instruction } from '../../manta-arena/suite.js'
 import { resolveDataset } from '../../manta-arena/coral.js'
 
+// Coral under test: the native Rust server by default (CORAL_BIN overrides the binary).
+// CORAL_LEGACY=1 runs the original JavaScript server in-process instead.
+async function coralService() {
+  if (process.env.CORAL_LEGACY === '1') {
+    const db = openStore(':memory:')
+    const server = serveCoral(db, 0)
+    const publish = async (data) => db.publish({ ...data, sha256: db.plan(data).meta.sha256 })
+    return {
+      port: server.port,
+      publish,
+      stop: () => {
+        server.stop(true)
+        db.close()
+      },
+    }
+  }
+  const root = join(import.meta.dir, '..')
+  let bin = process.env.CORAL_BIN
+  if (!bin) {
+    const built = spawnSync('cargo', ['build', '--locked', '--bin', 'coral', '--message-format=json'], {
+      cwd: root,
+      encoding: 'utf8',
+      maxBuffer: 1 << 28,
+    })
+    expect(built.status).toBe(0)
+    bin = built.stdout
+      .split('\n')
+      .filter((l) => l.startsWith('{'))
+      .map((l) => JSON.parse(l))
+      .find((m) => m.reason === 'compiler-artifact' && m.executable)?.executable
+  }
+  const dir = mkdtempSync(join(tmpdir(), 'coral-it-'))
+  const child = spawn(bin, [], { env: { ...process.env, CORAL_PORT: '0', CORAL_DATA: dir } })
+  const port = await new Promise((resolve, reject) => {
+    child.on('error', reject)
+    child.stdout.on('data', (chunk) => {
+      const m = /http:\/\/127\.0\.0\.1:(\d+)\//.exec(String(chunk))
+      if (m) resolve(Number(m[1]))
+    })
+    setTimeout(() => reject(new Error('Coral did not start')), 20000)
+  })
+  const post = (path, body) =>
+    fetch(`http://127.0.0.1:${port}/api/${path}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Coral': '1' },
+      body: JSON.stringify(body),
+    })
+  return {
+    port,
+    publish: async (data) => {
+      const checked = await (await post('check', data)).json()
+      const res = await post('publish', { ...data, sha256: checked.meta.sha256 })
+      expect(res.status).toBe(201)
+      return res.json()
+    },
+    stop: () => {
+      child.kill()
+      rmSync(dir, { recursive: true, force: true })
+    },
+  }
+}
+
 test('two actual HTTP services freeze the selected version and send only the right input', async () => {
   const oldPort = process.env.CORAL_PORT
-  const db = openStore(':memory:')
-  const coral = serveCoral(db, 0)
+  const coral = await coralService()
   process.env.CORAL_PORT = String(coral.port)
   const roster = { models: [{ id: 'fake' }], setup: [] }
   const calls = []
@@ -37,7 +102,7 @@ test('two actual HTTP services freeze the selected version and send only the rig
     await expect(
       resolveDataset(seed, async () => Response.json({ meta: { ...seed, type: 'arena' }, rows: changed })),
     ).rejects.toThrow('SHA-256')
-    const create = (prompt, base) => {
+    const create = async (prompt, base) => {
       const text = jsonl([
         {
           id: 'lookup-only',
@@ -50,10 +115,10 @@ test('two actual HTTP services freeze the selected version and send only the rig
         },
       ])
       const data = { id: 'short', title: '맞춤 평가', note: '등록', base, text, type: 'arena' }
-      return db.publish({ ...data, sha256: db.plan(data).meta.sha256 })
+      return coral.publish(data)
     }
-    const v1 = create('first', 0),
-      v2 = create('second', 1)
+    const v1 = await create('first', 0),
+      v2 = await create('second', 1)
     expect((await post({ ...v1, sha256: v2.sha256 })).status).toBe(400)
     const run = async (ref) => {
       const r = await post(ref)
@@ -74,9 +139,8 @@ test('two actual HTTP services freeze the selected version and send only the rig
     arena.stop(true)
     fit.close()
     blind.close()
-    coral.stop(true)
-    db.close()
+    coral.stop()
     if (oldPort === undefined) delete process.env.CORAL_PORT
     else process.env.CORAL_PORT = oldPort
   }
-})
+}, 600000) // the first run compiles the Rust server

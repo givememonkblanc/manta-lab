@@ -4,7 +4,11 @@
   "private": true,
   "license": "Apache-2.0",
   "scripts": {
-    "start": "bun server.js",
-    "test": "bun test"
+    "start": "cargo run --release --locked --bin arena",
+    "start:legacy": "bun server.js",
+    "build:native": "cargo build --release --locked --bin arena",
+    "test": "cargo test --locked && bun test",
+    "test:native": "cargo test --locked",
+    "verify": "cargo run --release --locked --bin arena -- verify"
   }
 }

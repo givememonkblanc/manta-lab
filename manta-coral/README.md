@@ -6,7 +6,7 @@ Manta와 Fin의 평가 자료를 버전별로 보관하는 로컬 서비스다. 
 
 ## 시작
 
-Bun의 HTTP 서버와 SQLite를 사용한다. 추가 패키지를 설치할 필요가 없다. 이미 실행 중이면 브라우저에서 연다. 새 환경에서는 다음 두 명령을 별도 터미널에서 실행한다.
+기본 서버는 Rust(axum)와 내장 SQLite로 구현했다. Rust 1.89 이상과 Cargo, C 빌드 도구가 필요하다. 화면 파일과 `fixtures.json`은 실행 파일에 포함된다. 이전 Bun 서버는 `bun server.js`(`bun run start:legacy`)로 계속 실행할 수 있으며 같은 API와 저장소를 사용한다. 이미 실행 중이면 브라우저에서 연다. 새 환경에서는 다음 두 명령을 별도 터미널에서 실행한다. Arena는 아직 Bun이 필요하다.
 
 ```sh
 cd manta-coral && ./coral
@@ -64,9 +64,10 @@ Arena 도구 평가는 문자 그대로 보낼 지시문과 기대 행동을 분
 기본 저장소는 `~/.local/state/manta-coral/catalog.sqlite`다. 개인 작업자의 로컬 평문 저장소이므로 민감한 비공개 평가 원문은 넣지 않는다. 별도 환경은 `CORAL_DATA`와 `CORAL_PORT`로 설정한다. 포트를 바꾸면 Arena 프로세스에도 같은 `CORAL_PORT`를 지정한다. 브라우저의 상호 이동 링크는 기본 포트 8344와 8345를 사용한다.
 
 ```sh
+cargo test --locked
 bun test
 bun test ./tests/arena-integration.js
 bun sources.js
 ```
 
-두 번째 명령은 인접한 manta-arena와 임시 서버 두 개를 이용해 버전 고정, 전송 필드와 집계 분리를 검사한다. 모의 모델로 실행한다. 세 번째 명령은 원래의 rustcode, fin, manta-arena 저장소가 있는 개발 환경에서만 실행하며 자료 출처와 스키마를 대조한다.
+첫 명령은 Rust 서버의 단위·HTTP 시험이다. `bun test`는 이전 Bun 저장소 시험(`tests/store.test.js`)과 통합 시험을 실행한다. 세 번째 명령은 인접한 manta-arena와 임시 서버 두 개를 이용해 버전 고정, 전송 필드와 집계 분리를 검사한다. 기본으로 Rust Coral을 빌드해 실행하며 `CORAL_LEGACY=1`을 지정하면 이전 Bun 서버로 실행한다. 모의 모델로 실행한다. 네 번째 명령은 원래의 rustcode, fin, manta-arena 저장소가 있는 개발 환경에서만 실행하며 자료 출처와 스키마를 대조한다.

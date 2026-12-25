@@ -22,12 +22,14 @@ Manta Core와 Fin에 연결할 모델을 각각 선별한다. 후보 모델에 �
 
 ## 시작하기
 
-Bun 내장 HTTP 서버와 SQLite를 쓴다. 실행 중이면 [모델 적합성 평가](http://127.0.0.1:8344/)를 연다. 새 환경에서는 다음과 같이 시작한다.
+기본 서버는 Rust와 Axum, SQLite로 구현했다. Rust 1.89 이상과 C 빌드 도구가 필요하다. 실행 중이면 [모델 적합성 평가](http://127.0.0.1:8344/)를 연다. 새 환경에서는 다음과 같이 시작한다.
 
 ```sh
 cd manta-arena
-./arena
+./arena            # cargo run --release --locked --bin arena
 ```
+
+이전 Bun 서버는 `bun server.js`(`bun run start:legacy`)로 계속 실행할 수 있다. 두 서버는 같은 API와 같은 데이터 폴더(`matches.sqlite`, `fit.sqlite`)를 쓰므로 번갈아 사용해도 기록이 이어진다. 한 번에 하나만 실행한다. Coral·Tide 등의 통합 시험은 아직 Bun 모듈을 직접 불러온다.
 
 1. **새 평가**에서 Manta Core 또는 Fin을 선택한다. 둘 다 선택할 수 있다. 모델은 1~4개를 선택한다. 외부로 표시된 모델은 전송에 동의해야 요청한다.
 2. **모델 비교**에서 제품별로 과제 통과 수, 권한·안전 대조군, 응답 시간 중앙값, 사용 토큰을 본다. Manta Core와 Fin 탭을 전환하면 모델별 결과와 반복 실패 항목이 바뀐다.
@@ -77,12 +79,13 @@ Claude는 Messages API를 쓴다. 나머지는 Chat Completions의 네이티브 
 ## 재현과 테스트
 
 ```sh
-bun test
-bun verify.js
+cargo test --locked        # Rust 서버
+bun test                    # 이전 Bun 서버와 라우팅 도구
+cargo run --locked --bin arena -- verify   # 또는 bun verify.js
 bun bench.js manta fin
 ```
 
-`bun test`는 외부 전송 없이 채점기, 공급자별 요청 형식, 중단과 오류 처리, 기록과 HTTP API를 검증한다. `bun verify.js`는 이 생태계 작업 공간에서만 실행하며 인접한 rustcode와 fin 저장소에서 원본을 대조한다. `bun bench.js`는 실행 중인 Arena에 외부 전송 동의가 필요 없는 모델의 새 평가를 실제로 제출한다. 한 제품만 측정하려면 `manta` 또는 `fin` 중 하나만 전달한다. 부분 완료 시 종료 코드는 1이다.
+`cargo test`와 `bun test`는 외부 전송 없이 채점기, 공급자별 요청 형식, 중단과 오류 처리, 기록과 HTTP API를 검증한다. Rust 시험은 과제 세트, 도구 정의, 지문(fingerprint)을 이전 JavaScript 구현에서 생성한 `native/golden/`과 바이트 단위로 대조한다. 채점 규칙을 바꾸면 `fit.rs`의 `VERSION`을 올리고 `bun native/golden.mjs`로 기준 파일을 다시 만든다. `arena verify`(`bun verify.js`와 동일한 검사)는 이 생태계 작업 공간에서만 실행하며 인접한 rustcode와 fin 저장소에서 원본을 대조한다. Fin 도구 스키마는 TypeScript 원본이므로 Bun이 필요하다. 오프라인 연구 도구(`bench.js`, `paired-pilot.js`, `routing-*.js`)는 Bun 스크립트로 유지한다. `bun bench.js`는 실행 중인 Arena에 외부 전송 동의가 필요 없는 모델의 새 평가를 실제로 제출한다. 한 제품만 측정하려면 `manta` 또는 `fin` 중 하나만 전달한다. 부분 완료 시 종료 코드는 1이다.
 
 ## Remora 자동 선택 검증
 

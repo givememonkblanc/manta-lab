@@ -1,0 +1,25 @@
+[package]
+license = "Apache-2.0"
+name = "coral"
+version = "0.3.0"
+edition = "2024"
+publish = false
+
+[[bin]]
+name = "coral"
+path = "native/main.rs"
+
+[dependencies]
+anyhow = "1"
+axum = "0.8"
+libc = "0.2"
+regex = "1"
+rusqlite = { version = "0.37", features = ["bundled"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+sha2 = "0.10"
+tokio = { version = "1", features = ["full"] }
+unicode-normalization = "0.1"
+
+[dev-dependencies]
+reqwest = { version = "0.12", default-features = false }
+tempfile = "3"

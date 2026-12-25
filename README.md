@@ -25,20 +25,20 @@ git clone https://github.com/givememonkblanc/fin fin
 
 ## Try Coral and Arena
 
-With [Bun](https://bun.sh) installed, run each command in its own terminal from the repository root. Browsing sample tasks needs no model key. Starting an evaluation may send prompts to the provider you choose and incur charges.
+With Rust (Coral and Arena) and [Bun](https://bun.sh) (fixture checks) installed, run each command in its own terminal from the repository root. Browsing sample tasks needs no model key. Starting an evaluation may send prompts to the provider you choose and incur charges.
 
 ```sh
-(cd manta-coral && ./coral)
+(cd manta-coral && ./coral)      # Rust server; first run compiles it
 ```
 
 ```sh
-(cd manta-arena && ./arena)
+(cd manta-arena && ./arena)      # Rust server; first run compiles it
 ```
 
 Open Coral at <http://127.0.0.1:8345/>, select the Arena dataset and open it in Arena at <http://127.0.0.1:8344/>. Compare the version and SHA-256 before starting an evaluation. Verify the fixtures first:
 
 ```sh
-(cd manta-coral && bun sources.js) && (cd manta-arena && bun verify.js)
+(cd manta-coral && bun sources.js) && (cd manta-arena && ./arena verify)
 ```
 
 Each project has its own README with setup and tests.
