@@ -2,8 +2,8 @@ import { makeFin } from "./fixture";
 import { models } from "../src/loop";
 import { test, expect, afterEach } from "bun:test";
 import { spawnSync } from "node:child_process";
-// These tests run real red/green checks inside bubblewrap. Skip where it cannot run (e.g. hosted CI).
-const sandbox = spawnSync("/usr/bin/bwrap", ["--ro-bind", "/", "/", "--unshare-pid", "true"]).status === 0;
+// These tests run real red/green checks inside bubblewrap with a full toolchain. Skipped on hosted CI (CI=true) and where bwrap cannot run.
+const sandbox = !process.env.CI && spawnSync("/usr/bin/bwrap", ["--ro-bind", "/", "/", "--unshare-pid", "true"]).status === 0;
 
 import { join } from "node:path";
 import { tmpdir } from "node:os";
