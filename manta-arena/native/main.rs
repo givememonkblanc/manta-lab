@@ -6,6 +6,7 @@ mod arena;
 mod common;
 mod completion;
 mod coral;
+mod eval_agent;
 mod fit;
 mod providers;
 mod server;
@@ -52,11 +53,14 @@ fn serve() -> Result<(), String> {
 }
 
 fn main() {
-    let result = match std::env::args().nth(1).as_deref() {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let result = match args.first().map(String::as_str) {
         None | Some("serve") => serve(),
         // Run from the repository checkout: the fixtures sit next to this crate's manifest.
         Some("verify") => verify::run(std::path::Path::new(env!("CARGO_MANIFEST_DIR"))).map(|m| println!("{m}")),
-        Some(other) => Err(format!("unknown command `{other}`. Usage: arena [serve|verify]")),
+        Some("redteam") => eval_agent::run_redteam_cli(&args[1..]).map(|m| println!("{m}")),
+        Some("agent-eval") => eval_agent::run_agent_eval_cli(&args[1..]).map(|m| println!("{m}")),
+        Some(other) => Err(format!("unknown command `{other}`. Usage: arena [serve|verify|redteam|agent-eval]")),
     };
     if let Err(e) = result {
         eprintln!("{e}");
