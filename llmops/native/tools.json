@@ -1,0 +1,79 @@
+{
+  "tools": [
+    {
+      "name": "fin_summary",
+      "description": "Summarize Fin E1 observations by task and include the validated offline score when available.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "fin_inspect",
+      "description": "Inspect one anonymized Fin execution by ordinal, or list the latest 10 flagged executions. Read only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ordinal": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 800
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "agent_summary",
+      "description": "Inspect Fin E1 agent paths by task. First missing milestone, tool calls and rejections, 3+ consecutive same-tool runs, missing approval evidence, and recent ordinals for fin_inspect. Signals are not verdicts.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "task": {
+            "type": "string",
+            "enum": [
+              "watch",
+              "schedule",
+              "call",
+              "booking"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "agent_compare",
+      "description": "Compare the two configured E1 snapshots on matched cases only. Returns descriptive counts, not a verdict. Use fin_inspect for current ordinals.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "approval_audit",
+      "description": "Read approval linkage, dispatch, proof and delivery evidence from retained linked events. Optional trace UUID limits the attempt list. Observational, never grants permission.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "trace": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "gateway_health",
+      "description": "Get aggregate gateway latency and outcome counts for the most recent 500 spans. No prompts or keys.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    }
+  ]
+}

@@ -6,7 +6,7 @@ Keep changes focused and include a regression test for behavioral changes. Descr
 
 | Directory | Checks from that directory |
 |---|---|
-| llmops, tide | `bun install --frozen-lockfile && bun run typecheck && bun run test` |
+| llmops, tide | `cargo test --locked && bun install --frozen-lockfile && bun run typecheck && bun test` |
 | manta-arena | `bun test && bun verify.js` |
 | manta-coral | `bun test && bun test ./tests/arena-integration.js && bun sources.js` |
 

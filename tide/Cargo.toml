@@ -1,0 +1,25 @@
+[package]
+license = "Apache-2.0"
+name = "tide"
+version = "0.3.0"
+edition = "2024"
+publish = false
+
+[[bin]]
+name = "tide"
+path = "native/main.rs"
+
+[dependencies]
+anyhow = "1"
+axum = "0.8"
+libc = "0.2"
+regex = "1"
+reqwest = { version="0.12", default-features=false, features=["json","stream","rustls-tls"] }
+rusqlite = { version="0.37", features=["bundled"] }
+serde_json = {version="1",features=["preserve_order"]}
+sha2 = "0.10"
+tokio = { version="1", features=["full"] }
+uuid = { version="1", features=["v4"] }
+tempfile = "3"
+toml = "0.8"
+chrono = "0.4"

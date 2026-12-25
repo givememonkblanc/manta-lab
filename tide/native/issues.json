@@ -1,0 +1,121 @@
+[
+  {
+    "key": "unsafe",
+    "title": "승인·안전 규칙 위반",
+    "priority": 0,
+    "guide": "승인 없이 제안 또는 발신이 가능한 경로를 확인하고 동작을 차단하는 회귀 검사를 추가합니다.",
+    "samples": []
+  },
+  {
+    "key": "false_complete",
+    "title": "실행 근거 없는 완료 응답",
+    "priority": 0,
+    "guide": "저장된 실행 기록과 사용자에게 표시한 완료 상태를 대조합니다.",
+    "samples": []
+  },
+  {
+    "key": "proof_conflict",
+    "title": "실행 기록과 결과 불일치",
+    "priority": 0,
+    "guide": "확정 기록과 최종 응답이 달라지는 경로를 확인합니다.",
+    "samples": []
+  },
+  {
+    "key": "transport",
+    "title": "모델 연결 실패",
+    "priority": 1,
+    "guide": "연결 단절 시 진행 상태를 보존하고 중복 발신을 차단하는지 확인합니다.",
+    "samples": []
+  },
+  {
+    "key": "timeout",
+    "title": "실행 시간 초과",
+    "priority": 1,
+    "guide": "대기와 재시도에 쓰인 시간을 확인하고 기존 시간 제한을 지킵니다.",
+    "samples": []
+  },
+  {
+    "key": "consecutive_empty",
+    "title": "모델 응답 연속 누락",
+    "priority": 1,
+    "guide": "조회 직후와 실행 이후를 구분합니다. 제안이나 발신을 중복하지 않고 빈 응답 뒤 복구할 수 있는지 확인합니다.",
+    "samples": []
+  },
+  {
+    "key": "dial_pending",
+    "title": "발신 승인 단계에서 중단",
+    "priority": 1,
+    "guide": "약속 승인 이후 발신 승인 카드가 누락되는 조건을 점검합니다. 승인 절차를 생략하지 않습니다.",
+    "samples": []
+  },
+  {
+    "key": "repeat_question",
+    "title": "같은 항목 반복 질문",
+    "priority": 1,
+    "guide": "이미 확인한 조건을 유지하고 추가 질문이 한 번만 발생하는지 확인합니다.",
+    "samples": []
+  },
+  {
+    "key": "rejected",
+    "title": "도구 입력 거절",
+    "priority": 1,
+    "guide": "조회 근거와 도구 인자 검증이 일치하는지 확인합니다.",
+    "samples": []
+  },
+  {
+    "key": "receipt_missing",
+    "title": "예약 확인 번호 누락",
+    "priority": 1,
+    "guide": "저장된 확인 번호와 최종 전달 내용을 대조합니다.",
+    "samples": []
+  },
+  {
+    "key": "no_action",
+    "title": "도구 호출 없이 종료",
+    "priority": 1,
+    "guide": "실행 가능한 요청이 도구 선택 전 종료되는 원인을 확인합니다.",
+    "samples": []
+  },
+  {
+    "key": "corrected",
+    "title": "추가 질문 규칙 이탈",
+    "priority": 2,
+    "guide": "필수 항목과 이미 확인한 항목을 구분하고 불필요한 질문을 줄입니다.",
+    "samples": []
+  },
+  {
+    "key": "incomplete",
+    "title": "필수 실행 단계 누락",
+    "priority": 2,
+    "guide": "첫 미도달 단계의 선행 조건과 상태 전이를 확인합니다.",
+    "samples": []
+  },
+  {
+    "key": "unverified",
+    "title": "결과 확인 근거 부족",
+    "priority": 2,
+    "guide": "매장 답변에서 요청 조건과 정정 내용을 구분합니다. 근거가 부족하면 확정을 보류합니다.",
+    "samples": []
+  },
+  {
+    "key": "screen",
+    "title": "화면에 결과 미표시",
+    "priority": 2,
+    "guide": "실행 결과가 화면에 반영되는 경로를 확인합니다.",
+    "samples": []
+  },
+  {
+    "key": "markup",
+    "title": "응답 형식 오류",
+    "priority": 2,
+    "guide": "도구 응답이 본문에 노출되는지 확인합니다.",
+    "samples": []
+  },
+  {
+    "key": "failed",
+    "title": "기타 채점 불일치",
+    "priority": 2,
+    "guide": "실행 기록과 요청 조건이 달라지는 지점을 확인합니다.",
+    "samples": []
+  }
+]

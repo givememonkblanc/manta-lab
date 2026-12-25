@@ -1,0 +1,68 @@
+[
+  [
+    "Manta Core",
+    "rustcode",
+    [
+      "crates/core/src",
+      "apps/cli/src"
+    ]
+  ],
+  [
+    "Manta IDE",
+    "rustcode-ide",
+    [
+      "src"
+    ]
+  ],
+  [
+    "Manta 365",
+    "manta-365",
+    [
+      "app.py",
+      "office.py",
+      "templates365.py",
+      "web",
+      "hangul_bridge.py",
+      "hangul/src"
+    ]
+  ],
+  [
+    "Manta MLOps",
+    "manta-train",
+    [
+      "manta_train"
+    ]
+  ],
+  [
+    "Manta MCU",
+    "manta-mcu",
+    [
+      "src"
+    ]
+  ],
+  [
+    "Remora DB",
+    "remora-db",
+    [
+      "src",
+      "studio/src",
+      "studio/web"
+    ]
+  ],
+  [
+    "Urchin",
+    "urchin",
+    [
+      "src",
+      "public"
+    ]
+  ],
+  [
+    "Tide",
+    "tide",
+    [
+      "native",
+      "public"
+    ]
+  ]
+]
