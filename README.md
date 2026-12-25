@@ -13,7 +13,17 @@ Evaluation, observation and assistant tools from the [Manta](https://github.com/
 | [`tide/`](tide/) | Monitor local services and development checks. |
 | [`rustcode/eval/`](rustcode/eval/) | Benchmark inputs extracted from [Manta Core](https://github.com/givememonkblanc/manta). MIT. Not the agent itself. |
 
-Related repositories: [Manta Core](https://github.com/givememonkblanc/manta) · [Remora](https://github.com/givememonkblanc/remora) · [Manta IDE](https://github.com/givememonkblanc/manta-ide).
+Related repositories (Full 6-Layer Manta AI Infrastructure Stack): [Manta Core](https://github.com/givememonkblanc/manta) · [Manta IDE](https://github.com/givememonkblanc/manta-ide) · [Remora](https://github.com/givememonkblanc/remora) · [Fin](https://github.com/givememonkblanc/fin) · [Manta Train](https://github.com/givememonkblanc/manta-train).
+
+## One-Command Stack Status & Flywheel
+
+Check all local Manta stack ports (`remora`, `reef`, `arena`, `tide`, `fin`, `manta-train`), launch the Lab daemons, or run a local curation + red-team safety flywheel check:
+
+```sh
+./scripts/manta-stack.sh status
+./scripts/manta-stack.sh up
+./scripts/manta-stack.sh flywheel
+```
 
 ## Get Fin
 
