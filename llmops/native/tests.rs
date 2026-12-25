@@ -110,3 +110,17 @@ fn trajectory_export_filters_unredacted_secrets_fail_closed() {
     assert_eq!(exported["records"][0]["trace"], "t1");
     let _ = fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn sqlite_trajectory_store_persists_and_returns_recent_records() {
+    let db = db();
+    let t = id();
+    db.add_trajectory(&t, &json!({"trace": t, "prompt": "p1", "completion": "c1"}))
+        .unwrap();
+    db.add_trajectory(&t, &json!({"trace": t, "prompt": "p2", "completion": "c2"}))
+        .unwrap();
+    let rows = db.recent_trajectories(10).unwrap();
+    assert_eq!(rows.len(), 2);
+    assert_eq!(rows[0]["prompt"], "p1");
+    assert_eq!(rows[1]["completion"], "c2");
+}

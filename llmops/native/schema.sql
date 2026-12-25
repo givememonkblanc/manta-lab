@@ -13,3 +13,10 @@ PRAGMA journal_mode = WAL;
     CREATE UNIQUE INDEX IF NOT EXISTS by_span
       ON spans(json_extract(sample, '$.link.spanId'))
       WHERE json_extract(sample, '$.link.spanId') IS NOT NULL;
+    CREATE TABLE IF NOT EXISTS trajectories (
+      id INTEGER PRIMARY KEY,
+      at INTEGER NOT NULL,
+      trace TEXT NOT NULL,
+      record TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS traj_by_trace ON trajectories(trace, id);

@@ -336,7 +336,22 @@ async fn handle(
                     .and_then(|v| v.parse::<usize>().ok())
                     .unwrap_or(500);
                 let path = trajectory_path();
-                let data = export_trajectories(&path, limit)?;
+                let mut data = export_trajectories(&path, limit)?;
+                let db_rows = app.db.recent_trajectories(limit)?;
+                if !db_rows.is_empty() {
+                    let list = data["records"].as_array_mut().unwrap();
+                    for row in db_rows {
+                        if !contains_unredacted_secret(&row.to_string()) {
+                            list.push(row);
+                        }
+                    }
+                    let cap = limit.clamp(1, 5_000);
+                    if list.len() > cap {
+                        let cut = list.len() - cap;
+                        list.drain(..cut);
+                    }
+                    data["count"] = json!(list.len());
+                }
                 if params.get("format").map(String::as_str) == Some("jsonl") {
                     let mut out = String::new();
                     for row in arr(&data["records"]) {
@@ -405,11 +420,31 @@ async fn handle(
         })
         .await?;
     }
-    if !matches!(path, "/api/events" | "/v1/chat/completions") {
+    if !matches!(path, "/api/events" | "/api/trajectories" | "/v1/chat/completions") {
         return Ok(status(404));
     }
     if !authorized() {
         return Ok(status(401));
+    }
+    if path == "/api/trajectories" {
+        let Ok(raw_text) = std::str::from_utf8(&body) else {
+            return Ok(status(400));
+        };
+        if contains_unredacted_secret(raw_text) {
+            return Ok(status(400));
+        }
+        let Ok(row) = serde_json::from_slice::<V>(&body) else {
+            return Ok(status(400));
+        };
+        if !row.is_object() {
+            return Ok(status(400));
+        }
+        let trace = row["trace"]
+            .as_str()
+            .filter(|t| !t.trim().is_empty())
+            .unwrap_or("untagged");
+        app.db.add_trajectory(trace, &row)?;
+        return Ok((StatusCode::CREATED, Json(json!({"stored": true, "trace": trace}))).into_response());
     }
     if path == "/api/events" {
         let Some(row) = serde_json::from_slice(&body)

@@ -82,6 +82,28 @@ impl Store {
             }
         }
     }
+    pub fn add_trajectory(&self, trace: &str, record: &V) -> Result<()> {
+        let db = self.0.lock().unwrap();
+        db.execute(
+            "INSERT INTO trajectories(at, trace, record) VALUES(?, ?, ?)",
+            params![now(), trace, record.to_string()],
+        )?;
+        db.execute(
+            "DELETE FROM trajectories WHERE id <= (SELECT MAX(id) - 50000 FROM trajectories)",
+            [],
+        )?;
+        Ok(())
+    }
+    pub fn recent_trajectories(&self, limit: usize) -> Result<Vec<V>> {
+        let db = self.0.lock().unwrap();
+        let cap = limit.clamp(1, 5_000) as i64;
+        let mut st = db.prepare(
+            "SELECT record FROM (SELECT id, record FROM trajectories ORDER BY id DESC LIMIT ?) ORDER BY id ASC",
+        )?;
+        st.query_map([cap], |r| r.get::<_, String>(0))?
+            .map(|row| Ok(serde_json::from_str(&row?)?))
+            .collect()
+    }
     pub fn samples(&self, query: &str, args: impl rusqlite::Params) -> Result<Vec<V>> {
         let db = self.0.lock().unwrap();
         let mut stmt = db.prepare_cached(query)?;

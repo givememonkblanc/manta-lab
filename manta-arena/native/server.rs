@@ -90,6 +90,8 @@ async fn handle(State(st): State<Arc<State_>>, req: Request) -> Response {
                 }
                 "/api/state" => Some(app.arena.state()),
                 "/api/detail" => Some(app.arena.detail(&query("id").unwrap_or_default())?),
+                "/api/redteam" => Some(crate::eval_agent::redteam_catalog_json()),
+                "/api/agent-eval/tasks" => Some(crate::eval_agent::coding_tasks_catalog_json()),
                 _ => None,
             })
         }.await;
