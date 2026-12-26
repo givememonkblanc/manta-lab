@@ -1105,8 +1105,11 @@ pre {
     font-size: 0;
   }
   .cols.labels span:nth-child(3):after {
-    content: "발생";
+    content: "Hits";
     font-size: 11px;
+  }
+  html[lang="ko"] .cols.labels span:nth-child(3):after {
+    content: "발생";
   }
   .issue-name {
     font-size: 13px;

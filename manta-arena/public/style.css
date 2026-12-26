@@ -24,6 +24,26 @@ body {
   width: min(1100px, 92%);
   margin: auto;
 }
+.lang-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  background: white;
+  border: 1px solid var(--line);
+  cursor: pointer;
+}
+.lang-btn .active {
+  color: var(--ink);
+  font-weight: 800;
+}
+.lang-btn .sep {
+  opacity: 0.4;
+}
 header {
   border-bottom: 1px solid var(--line);
   background: white;

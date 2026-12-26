@@ -1,11 +1,15 @@
 import {
   $,
   esc,
+  t,
   taskNames,
   taskIcon,
   phases,
+  phasesPairs,
   names,
+  namesPairs,
   metrics,
+  metricsPairs,
   events,
   fmt,
   date,
@@ -28,7 +32,7 @@ function agentMatch(r, signal, tool) {
   if (signal === "missingStep") return !!r.nextStep;
   if (signal === "rejected" && tool) return r.rejected.includes(tool);
   if (signal === "repeat" && tool)
-    return r.tools.some((t, i) => t === tool && t !== "other" && r.tools[i + 1] === t && r.tools[i + 2] === t);
+    return r.tools.some((item, i) => item === tool && item !== "other" && r.tools[i + 1] === item && r.tools[i + 2] === item);
   if (signal === "repeat") return r.longestRepeat >= 3;
   if (signal === "approvalGap") return !!r.approvalGaps.length;
   if (signal === "noTools") return !r.tools.length;
@@ -69,29 +73,47 @@ function matches(row, mode, filter, task, scope) {
 function columnLabels(mode, graded) {
   switch (mode) {
     case "models":
-      return ["기록 ID", "단계", "관측 상태", "경과 시간", "첫 출력", "모델 · 도구 · KPI", "수집 시각", ""];
+      return [
+        t("Record ID", "기록 ID"),
+        t("Phase", "단계"),
+        t("Status", "관측 상태"),
+        t("Duration", "경과 시간"),
+        t("First token", "첫 출력"),
+        t("Model · Tool · KPI", "모델 · 도구 · KPI"),
+        t("Recorded", "수집 시각"),
+        "",
+      ];
     case "fin":
       return [
-        "실행 ID",
-        "업무",
-        graded ? "E1 채점" : "관측 상태",
-        "경과 시간",
-        "모델 요청",
-        "마지막 이벤트",
-        "수집 시각",
+        t("Run ID", "실행 ID"),
+        t("Task", "업무"),
+        graded ? t("E1 Grade", "E1 채점") : t("Status", "관측 상태"),
+        t("Duration", "경과 시간"),
+        t("Model calls", "모델 요청"),
+        t("Last event", "마지막 이벤트"),
+        t("Recorded", "수집 시각"),
         "",
       ];
     case "outcomes":
-      return ["실행 ID", "업무", "결과 근거", "승인 기록", "최종 답변", "필수 경로", "거절", ""];
+      return [
+        t("Run ID", "실행 ID"),
+        t("Task", "업무"),
+        t("Evidence", "결과 근거"),
+        t("Approval", "승인 기록"),
+        t("Final reply", "최종 답변"),
+        t("Required path", "필수 경로"),
+        t("Rejected", "거절"),
+        "",
+      ];
     default:
       return [
-        "실행 ID",
-        "업무",
-        mode === "causes" ? "주요 진단" : "경로 점검",
-        "도구 호출",
-        "거절",
-        "최장 연속 호출",
-        "경과 시간",
+        t("Run ID", "실행 ID"),
+        t("Task", "업무"),
+        mode === "causes" ? t("Diagnosis", "주요 진단") : t("Path check", "경로 점검"),
+        t("Tool calls", "도구 호출"),
+        t("Rejected", "거절"),
+        t("Max repeat", "최장 연속 호출"),
+        t("Duration", "경과 시간"),
         "",
       ];
   }
@@ -103,11 +125,11 @@ function rowCells(r, mode) {
       return [
         approvals[r.approval],
         deliveries[r.delivery],
-        r.nextStep ? "미도달" : "도달",
-        r.rejected.length + "회",
+        r.nextStep ? t("Missed", "미도달") : t("Reached", "도달"),
+        r.rejected.length + t("", "회"),
       ];
     case "fin":
-      return [fmt(r.ms), r.responses.length + "회", events[r.events.at(-1)] || "—", date(r.at)];
+      return [fmt(r.ms), r.responses.length + t("", "회"), events[r.events.at(-1)] || "—", date(r.at)];
     case "models":
       return [
         r.phase === "kpi" ? "—" : fmt(r.ms),
@@ -117,9 +139,9 @@ function rowCells(r, mode) {
       ];
     default:
       return [
-        r.tools.length + "회",
-        r.rejected.length + "회",
-        r.longestRepeat >= 2 ? r.repeatTool + " · " + r.longestRepeat + "회" : "—",
+        r.tools.length + t("", "회"),
+        r.rejected.length + t("", "회"),
+        r.longestRepeat >= 2 ? r.repeatTool + " · " + r.longestRepeat + t("x", "회") : "—",
         fmt(r.ms),
       ];
   }
@@ -133,7 +155,7 @@ function rowHtml(r, mode) {
       return `<td${time ? ' class="mono"' : ""}>${esc(text)}</td>`;
     })
     .join("");
-  return `<tr tabindex="0" data-id="${r.id}" aria-label="${idText(r.id)} 상세 열기">
+  return `<tr tabindex="0" data-id="${r.id}" aria-label="${t(`Open details for ${idText(r.id)}`, `${idText(r.id)} 상세 열기`)}">
     <td class="mono">${idText(r.id)}</td><td>${model ? phases[r.phase] : taskIcon(r.task) + taskNames[r.task]}</td>
     <td>${statusBadge(r, mode)}</td>${cells}<td class="chev">›</td></tr>`;
 }
@@ -151,20 +173,20 @@ export function renderTable(current, mode, page, graded) {
   const start = page * limit;
   $("count").textContent = filtered.length;
   const columns = columnLabels(mode, graded);
-  $("columns").innerHTML = "<tr>" + columns.map((t) => "<th>" + t + "</th>").join("") + "</tr>";
+  $("columns").innerHTML = "<tr>" + columns.map((label) => "<th>" + label + "</th>").join("") + "</tr>";
   const empty = current.length
-    ? "조건에 맞는 기록이 없습니다."
+    ? t("No matching records.", "조건에 맞는 기록이 없습니다.")
     : mode === "models"
-      ? "아직 수신한 기록이 없습니다. <a href='#connect'>연결 설정 보기 →</a>"
-      : "읽을 실행 로그가 없습니다. <a href='#connect'>연결 설정 보기 →</a>";
+      ? t("No records received yet. <a href='#connect'>View connection settings →</a>", "아직 수신한 기록이 없습니다. <a href='#connect'>연결 설정 보기 →</a>")
+      : t("No run logs available. <a href='#connect'>View connection settings →</a>", "읽을 실행 로그가 없습니다. <a href='#connect'>연결 설정 보기 →</a>");
   $("rows").innerHTML =
     filtered
       .slice(start, start + limit)
       .map((r) => rowHtml(r, mode))
       .join("") || '<tr><td class="empty" colspan="8">' + empty + "</td></tr>";
   $("range").textContent = filtered.length
-    ? `${start + 1}–${Math.min(start + limit, filtered.length)} / ${filtered.length}건`
-    : "0건";
+    ? t(`${start + 1}–${Math.min(start + limit, filtered.length)} of ${filtered.length}`, `${start + 1}–${Math.min(start + limit, filtered.length)} / ${filtered.length}건`)
+    : t("0 items", "0건");
   $("prev").disabled = !page;
   $("next").disabled = start + limit >= filtered.length;
   $("download").disabled = !filtered.length;
@@ -264,13 +286,13 @@ export function traceGroups(rows) {
         r.model,
         r.tool,
         r.backend,
-        phases[r.phase],
-        metrics[r.metric],
+        ...(phasesPairs[r.phase] || []),
+        ...(metricsPairs[r.metric] || []),
         r.build,
         r.runId,
         ...(r.requestIds || []),
-        ...(r.hops || []).flatMap(h => [h.service, h.model, h.http, h.result, names[h.result]]),
-        names[r.result],
+        ...(r.hops || []).flatMap(h => [h.service, h.model, h.http, h.result, ...(namesPairs[h.result] || [])]),
+        ...(namesPairs[r.result] || []),
       ]),
     ]
       .join(" ")

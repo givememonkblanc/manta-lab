@@ -75,6 +75,22 @@ a,
 .row {
   justify-content: space-between;
 }
+.lang-btn {
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mute);
+  gap: 4px;
+  cursor: pointer;
+}
+.lang-btn .active {
+  color: var(--ink);
+  font-weight: 800;
+}
+.lang-btn .sep {
+  opacity: 0.4;
+}
 a {
   text-decoration: none;
   color: inherit;

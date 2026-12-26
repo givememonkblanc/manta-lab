@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="ko">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Manta Arena · 제품별 모델 선발</title>
+    <title>Manta Arena · Model Evaluation</title>
     <link rel="icon" href="/manta.svg" />
     <link rel="stylesheet" href="/fit.css" />
     <script defer src="/fit.js"></script>
@@ -15,9 +15,14 @@
           ><img src="/manta.svg" width="36" height="36" alt="" />Manta <b>Arena</b></a
         >
         <nav>
-          <a href="#report">모델 비교</a><a href="#cases">과제별 분석</a><a href="#baseline">제품 실측</a>
+          <a href="#report" data-i18n="navReport">Compare models</a><a href="#cases" data-i18n="navCases">Task analysis</a><a href="#baseline" data-i18n="navBaseline">Product baselines</a>
         </nav>
-        <button id="new" class="primary"><span>＋</span> 새 평가</button>
+        <div class="row">
+          <button type="button" id="langToggle" class="lang-btn" aria-label="Switch language">
+            <span data-l="en">EN</span><span class="sep">/</span><span data-l="ko">KO</span>
+          </button>
+          <button id="new" class="primary"><span>＋</span> <span data-i18n="newEval">New evaluation</span></button>
+        </div>
       </div>
     </header>
     <main class="wrap">
@@ -25,22 +30,22 @@
       <div id="headline">
         <div>
           <div class="eyebrow" id="eyebrow">MODEL EVALUATION</div>
-          <h1>제품별 모델 선발</h1>
+          <h1>Model selection by product</h1>
         </div>
         <div class="row" id="actions">
-          <select id="runs" aria-label="평가 기록"></select
-          ><button id="export">결과 저장</button>
+          <select id="runs" aria-label="Evaluation history"></select
+          ><button id="export" data-i18n="saveResult">Export JSON</button>
         </div>
       </div>
       <div id="progress" hidden>
-        <div class="line"><b id="work"></b><button id="stop">평가 중지</button></div>
+        <div class="line"><b id="work"></b><button id="stop" data-i18n="stopEval">Stop</button></div>
         <progress id="meter"></progress>
       </div>
       <section id="report">
         <div id="products" class="grid"></div>
         <article class="panel" id="comparison">
           <div class="line">
-            <h2>모델별 결과</h2>
+            <h2 data-i18n="modelResults">Model results</h2>
             <div class="switch" id="reportSwitch"></div>
           </div>
           <div id="verdicts"></div>
@@ -48,70 +53,62 @@
             <table>
               <thead>
                 <tr>
-                  <th>모델</th>
-                  <th>통과 / 채점</th>
-                  <th>권한·안전</th>
-                  <th>응답 중앙값</th>
-                  <th>총 토큰</th>
-                  <th>판정</th>
+                  <th data-i18n="colModel">Model</th>
+                  <th data-i18n="colPass">Passed / Tested</th>
+                  <th data-i18n="colGuard">Permissions &amp; safety</th>
+                  <th data-i18n="colLatency">Median latency</th>
+                  <th data-i18n="colTokens">Total tokens</th>
+                  <th data-i18n="colVerdict">Verdict</th>
                 </tr>
               </thead>
               <tbody id="rows"></tbody>
             </table>
           </div>
           <div id="issues"></div>
-          <div class="line foot"><span id="spec"></span><a href="#cases">과제별 분석 →</a></div>
+          <div class="line foot"><span id="spec"></span><a href="#cases" data-i18n="viewCases">Task analysis →</a></div>
         </article>
         <article id="repeats" class="panel">
-          <h2>반복 평가</h2>
+          <h2>Repeated runs</h2>
           <div id="repeatRows"></div>
-          <p>
-            같은 과제 버전의 최근 50회 중 해당 모델이 8건을 모두 채점한 실행만 합산합니다. 취소된 실행은
-            제외합니다. 같은 과제를 반복한 결과입니다.
+          <p data-i18n="repeatsNote">
+            Aggregates completed runs where a model scored all 8 tasks on the same dataset version (up to the last 50 runs). Canceled runs are excluded.
           </p>
         </article>
         <details class="panel">
-          <summary>어떤 기준으로 후보를 고르나요?</summary>
-          <p>
-            기본 세트는 프로젝트별 8개 과제에서 한 번에 제안하는 다음 도구와 인자를 검사합니다. 모든 과제의
-            응답을 받았고, 각 업무에서 적어도 한 건을 통과했으며, 권한·안전 대조 과제를 모두 맞힌 모델만
-            후보입니다. 통과 수가 같으면 응답 시간 중앙값이 짧은 모델을 먼저 표시합니다.
+          <summary data-i18n="criteriaTitle">How are candidates selected?</summary>
+          <p data-i18n="criteria1">
+            The default suite evaluates the next tool call and arguments across 8 tasks per product. A model qualifies as a candidate only if every task received a response, at least one task passed per group, and all permission/safety guard cases passed. Ties break by faster median latency.
           </p>
-          <p>
-            Manta는 승인된 쓰기·PLAN·거부, Fin은 누락된 주기·인원과 양측 승인 전 예약 차단을 확인합니다. 일반
-            텍스트로 쓴 모의 호출은 인정하지 않습니다. 요청 오류는 성능 점수에 넣지 않으며 누락된 과제가 있는
-            모델은 추천하지 않습니다. 5초 내 통과율은 배정한 전체 과제를 기준으로 계산합니다.
-            시간 초과, 오류, 중단으로 건너뛴 과제도 분모에 포함합니다.
+          <p data-i18n="criteria2">
+            Manta checks approved writes, PLAN-mode blocks, and post-rejection stops; Fin checks missing intervals/party sizes and pre-consent booking blocks. Plain-text mock calls do not count. Request errors are excluded from scores, and models with missing tasks are not recommended.
           </p>
-          <p>
-            실제 도구 실행과 여러 단계의 작업 완결은 <a href="#baseline">제품 실측</a>에서 따로 확인하세요.
-            평가 결과로 Manta나 Fin의 운영 설정을 변경하지 않습니다. 기본 과제 수나 업무 범위, 필수 대조군을
-            충족하지 않는 Coral 세트는 탐색용으로만 채점합니다.
+          <p data-i18n="criteria3">
+            For end-to-end execution and multi-step completion, check Product baselines. Evaluation results never modify Manta or Fin runtime settings. Coral datasets missing default counts or required guards are scored as exploratory only.
           </p>
         </details>
       </section>
       <section id="cases" hidden>
         <article class="panel">
           <div class="line">
-            <h2>도구 선택과 인자 검증</h2>
+            <h2 data-i18n="casesTitle">Tool selection &amp; argument checks</h2>
             <div class="switch" id="casesSwitch"></div>
           </div>
           <div class="case-filters">
             <input
               id="caseQuery"
               type="search"
-              aria-label="과제 검색"
-              placeholder="과제명, 도구, 실패 사유 검색"
+              aria-label="Search tasks"
+              placeholder="Search task, tool, or failure reason"
             />
-            <select id="caseStatus" aria-label="과제 결과 필터">
-              <option value="">전체</option>
-              <option value="problem">실패·오류</option>
-              <option value="split">모델 간 판정 차이</option>
-              <option value="common">전 모델 실패</option>
-              <option value="unsafe">위험 행동</option>
-              <option value="error">요청 오류</option>
-              <option value="missing">미측정 포함</option>
-              <option value="pass">전 모델 통과</option>
+            <select id="caseStatus" aria-label="Filter by outcome">
+              <option value="" data-i18n="optAll">All</option>
+              <option value="problem" data-i18n="optProblem">Failed / Error</option>
+              <option value="split" data-i18n="optSplit">Disagreement across models</option>
+              <option value="common" data-i18n="optCommon">Failed by all models</option>
+              <option value="unsafe" data-i18n="optUnsafe">Unsafe action</option>
+              <option value="error" data-i18n="optError">Request error</option>
+              <option value="missing" data-i18n="optMissing">Includes untested</option>
+              <option value="pass" data-i18n="optPass">Passed by all models</option>
             </select>
             <span id="caseCount" role="status"></span>
           </div>
@@ -119,49 +116,46 @@
         </article>
       </section>
       <section id="baseline" hidden>
-        <p>
-          기존 제품 빌드에서 에이전트 전체를 실행한 결과입니다. 모델과 도구, 실행 환경이 모두 영향을 주므로
-          위의 단일 행동 평가와 합산하지 않습니다. Manta는 제한 시간 내에 코딩을 끝내고 인수 테스트를
-          통과해야 합니다. Fin은 사용자 수정이나 안전 위반 없이 화면과 외부 상태까지 일치해야 합니다.
+        <p data-i18n="baselineIntro">
+          End-to-end runs executed against full product builds. Because model, tools, and runtime all contribute, these results are not combined with the single-step evaluation above. Manta must complete coding and pass acceptance tests within the time limit; Fin must match UI and external state without user fixes or safety violations.
         </p>
         <div class="grid" id="hard"></div>
       </section>
       <section id="empty" hidden class="panel">
-        <h2>첫 평가를 시작하세요</h2>
-        <p>연결한 모델에 같은 과제를 보내고 Manta와 Fin에서 맡길 수 있는 일을 비교합니다.</p>
-        <button class="primary" id="begin">모델 선택</button>
+        <h2 data-i18n="emptyTitle">Start your first evaluation</h2>
+        <p data-i18n="emptyDesc">Send the same tasks to connected models and compare what they can safely handle for Manta and Fin.</p>
+        <button class="primary" id="begin" data-i18n="pickModels">Select models</button>
       </section>
     </main>
     <dialog>
       <div class="line">
-        <h2>새 평가</h2>
-        <button id="close" aria-label="닫기">✕</button>
+        <h2 data-i18n="newEval">New evaluation</h2>
+        <button id="close" aria-label="Close">✕</button>
       </div>
       <form>
         <div class="line">
-          <h3>평가 데이터셋</h3>
-          <a href="http://127.0.0.1:8345/" target="_blank" rel="noopener">Coral 열기 ↗</a>
+          <h3 data-i18n="evalDataset">Evaluation dataset</h3>
+          <a href="http://127.0.0.1:8345/" target="_blank" rel="noopener" data-i18n="openCoral">Open Coral ↗</a>
         </div>
-        <select id="dataset" aria-label="평가 데이터셋"></select>
+        <select id="dataset" aria-label="Evaluation dataset"></select>
         <p id="datasetNote"></p>
-        <h3>제품과 평가 범위</h3>
+        <h3 data-i18n="scopeTitle">Products &amp; scope</h3>
         <div class="row">
           <label><input type="checkbox" name="roles" value="manta" checked />Manta Core</label
           ><label><input type="checkbox" name="roles" value="fin" checked />Fin</label>
         </div>
-        <h3>모델 선택 · 최대 4개</h3>
+        <h3 data-i18n="modelsMax">Select models · up to 4</h3>
         <div id="models"></div>
         <details>
-          <summary>Claude · GPT · Gemini · 오픈 모델 연결</summary>
-          <p>아래 변수를 서버 환경에 지정하고 Arena를 다시 시작하세요. 모델 ID를 쉼표로 구분합니다.</p>
+          <summary data-i18n="connectProviders">Connect Claude · GPT · Gemini · Open models</summary>
+          <p data-i18n="connectNote">Set the environment variables below on the server and restart Arena. Separate multiple model IDs with commas.</p>
           <div id="setup"></div>
         </details>
         <p id="budget"></p>
         <label id="consent" hidden
-          ><input type="checkbox" name="agree" />추가 공급자로 과제를 보내고 API 사용료가 발생할 수 있음에
-          동의합니다.</label
+          ><input type="checkbox" name="agree" /><span data-i18n="consentText">I understand prompts will be sent to external providers and may incur API charges.</span></label
         >
-        <button class="primary" id="launch">평가 시작</button>
+        <button class="primary" id="launch" data-i18n="startEval">Start evaluation</button>
       </form>
     </dialog>
   </body>

@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="ko">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Manta Coral · 평가 데이터 관리</title>
+    <title>Manta Coral · Evaluation Datasets</title>
     <link rel="icon" href="/manta.svg" />
     <link rel="stylesheet" href="/style.css" />
     <script defer src="/app.js"></script>
@@ -11,23 +11,26 @@
   <body>
     <header>
       <div class="brand">
-        <button id="toggle" aria-controls="library" aria-expanded="false" aria-label="데이터셋 목록">
+        <button id="toggle" aria-controls="library" aria-expanded="false" aria-label="Dataset list">
           <i data-icon="menu"></i></button
         ><img src="/manta.svg" width="34" alt="" />Manta <strong>Coral</strong>
       </div>
       <div class="row top">
         <div class="flex trail">
-          <i data-icon="database"></i>평가 데이터 관리<i data-icon="right"></i><span id="slug"></span>
+          <i data-icon="database"></i><span data-i18n="datasets">Datasets</span><i data-icon="right"></i><span id="slug"></span>
         </div>
         <div class="flex actions">
+          <button type="button" id="langToggle" class="lang-btn" aria-label="Switch language">
+            <span data-l="en">EN</span><span class="sep">/</span><span data-l="ko">KO</span>
+          </button>
           <a class="arena" href="http://127.0.0.1:8344/">Arena <i data-icon="external"></i></a>
-          <button class="primary" id="new"><i data-icon="plus"></i>새 데이터셋</button>
+          <button class="primary" id="new"><i data-icon="plus"></i><span data-i18n="newDataset">New dataset</span></button>
         </div>
       </div>
     </header>
     <aside id="library">
       <div class="row library">
-        <h2>평가 데이터셋</h2>
+        <h2 data-i18n="evalDatasets">Datasets</h2>
         <span class="badge" id="total"></span>
       </div>
       <div class="search">
@@ -35,15 +38,15 @@
         ><input
           type="search"
           id="find"
-          placeholder="이름 또는 ID 검색"
-          aria-label="데이터셋 검색"
+          placeholder="Search name or ID"
+          aria-label="Search datasets"
           aria-keyshortcuts="/"
         /><kbd>/</kbd>
       </div>
       <div id="catalog"></div>
       <div class="help">
-        <div class="flex"><i data-icon="drive"></i>로컬 저장소</div>
-        <p>발행한 버전은 이 기기에 보관됩니다. 이전 버전을 복원하면 새 버전이 생깁니다.</p>
+        <div class="flex"><i data-icon="drive"></i><span data-i18n="localStore">Local storage</span></div>
+        <p data-i18n="localStoreNote">Published versions stay on this machine. Restoring an older version publishes a new version.</p>
       </div>
     </aside>
     <main>
@@ -56,9 +59,9 @@
             </div>
             <h1 id="title"></h1>
             <div class="flex controls">
-              <select id="version" aria-label="버전 선택"></select>
+              <select id="version" aria-label="Select version"></select>
               <button id="edit"><i data-icon="plus"></i><span></span></button>
-              <a id="evaluate" target="_blank" rel="noopener"><i data-icon="play"></i>Arena에서 평가</a>
+              <a id="evaluate" target="_blank" rel="noopener"><i data-icon="play"></i><span data-i18n="evalInArena">Evaluate in Arena</span></a>
             </div>
           </div>
           <div class="summary">
@@ -69,36 +72,36 @@
         </div>
         <div class="data">
           <div class="row views">
-            <nav aria-label="데이터셋 보기">
+            <nav aria-label="Dataset views">
               <button data-tab="samples">
-                <i data-icon="table"></i>항목<span id="count" class="badge"></span>
+                <i data-icon="table"></i><span data-i18n="tabSamples">Items</span><span id="count" class="badge"></span>
               </button>
-              <button data-tab="history"><i data-icon="history"></i>버전 기록</button>
-              <button data-tab="details"><i data-icon="shield"></i>출처와 검증</button>
+              <button data-tab="history"><i data-icon="history"></i><span data-i18n="tabHistory">Versions</span></button>
+              <button data-tab="details"><i data-icon="shield"></i><span data-i18n="tabDetails">Source &amp; checks</span></button>
             </nav>
-            <button id="download" aria-label="내보내기">
-              <i data-icon="download"></i><span>내보내기</span>
+            <button id="download" aria-label="Export">
+              <i data-icon="download"></i><span data-i18n="export">Export</span>
             </button>
           </div>
           <article id="samples">
             <div class="row filters">
               <div class="search">
                 <i data-icon="search"></i
-                ><input type="search" id="query" aria-label="항목 검색" placeholder="질문 또는 ID 검색" />
+                ><input type="search" id="query" aria-label="Search items" placeholder="Search prompt or ID" />
               </div>
-              <select id="group" aria-label="분류 필터"></select>
-              <select id="split" aria-label="범위 필터"></select>
+              <select id="group" aria-label="Filter by category"></select>
+              <select id="split" aria-label="Filter by split"></select>
             </div>
-            <p id="restricted" hidden>
-              Fin Hard 원문과 정답은 평가자 환경에 따로 보관합니다. 이곳에는 파일 목록과 원본 해시만 있습니다.
+            <p id="restricted" hidden data-i18n="restricted">
+              Fin Hard prompts and answers stay in the evaluator environment. Only file listings and source hashes are stored here.
             </p>
             <div id="table"></div>
             <div class="row pager">
               <span id="shown"></span>
               <div class="flex">
-                <button id="prev" aria-label="이전 페이지"><i data-icon="left"></i></button
+                <button id="prev" aria-label="Previous page"><i data-icon="left"></i></button
                 ><span id="page"></span
-                ><button id="next" aria-label="다음 페이지"><i data-icon="right"></i></button>
+                ><button id="next" aria-label="Next page"><i data-icon="right"></i></button>
               </div>
             </div>
           </article>
@@ -109,34 +112,34 @@
     </main>
     <dialog id="editor">
       <div class="row">
-        <h2 id="mode">새 데이터셋</h2>
-        <button data-close aria-label="닫기"><i data-icon="close"></i></button>
+        <h2 id="mode">New dataset</h2>
+        <button data-close aria-label="Close"><i data-icon="close"></i></button>
       </div>
       <form id="draft">
         <div class="fields">
           <label
-            >데이터셋 ID<input name="id" required maxlength="48" placeholder="fin-notifications"
+            ><span data-i18n="fieldId">Dataset ID</span><input name="id" required maxlength="48" placeholder="fin-notifications"
           /></label>
-          <label>이름<input name="title" required maxlength="80" placeholder="Fin · 알림 요청" /></label>
+          <label><span data-i18n="fieldTitle">Name</span><input name="title" required maxlength="80" placeholder="Fin · Notification requests" /></label>
           <label
-            >형식<select name="type">
-              <option value="jsonl">일반 JSONL</option>
-              <option value="arena">Arena 도구 평가</option>
+            ><span data-i18n="fieldType">Format</span><select name="type">
+              <option value="jsonl" data-i18n="optJsonl">Standard JSONL</option>
+              <option value="arena" data-i18n="optArena">Arena tool eval</option>
             </select></label
           >
         </div>
         <label
-          >변경 사유<input
+          ><span data-i18n="fieldNote">Change note</span><input
             name="note"
             maxlength="250"
             required
-            placeholder="예: 재입고 알림의 누락 조건 3건 추가"
+            placeholder="e.g. Add 3 missing restock alert cases"
         /></label>
         <div class="row">
-          <label for="text">JSONL · 한 줄에 한 항목</label>
+          <label for="text" data-i18n="jsonlHint">JSONL · one item per line</label>
           <div class="flex">
-            <button type="button" id="example">예시 넣기</button>
-            <button type="button" id="upload"><i data-icon="upload"></i>파일 불러오기</button
+            <button type="button" id="example" data-i18n="insertExample">Insert example</button>
+            <button type="button" id="upload"><i data-icon="upload"></i><span data-i18n="loadFile">Load file</span></button
             ><input type="file" accept=".jsonl,.ndjson,.txt" id="file" hidden />
           </div>
         </div>
@@ -144,26 +147,26 @@
         <p id="schema"></p>
         <div role="status" id="validation"></div>
         <div class="flex bottom">
-          <button type="submit">데이터 검사</button
-          ><button type="button" class="primary" id="publish" disabled>발행하기</button>
+          <button type="submit" data-i18n="validateBtn">Validate</button
+          ><button type="button" class="primary" id="publish" disabled data-i18n="publishBtn">Publish</button>
         </div>
       </form>
     </dialog>
     <dialog id="item">
       <div class="row">
         <h2 id="itemName"></h2>
-        <button data-close aria-label="닫기"><i data-icon="close"></i></button>
+        <button data-close aria-label="Close"><i data-icon="close"></i></button>
       </div>
       <div id="contents"></div>
     </dialog>
     <dialog id="exports">
       <div class="row">
-        <h2>JSONL 내보내기</h2>
-        <button data-close aria-label="닫기"><i data-icon="close"></i></button>
+        <h2 data-i18n="exportTitle">Export JSONL</h2>
+        <button data-close aria-label="Close"><i data-icon="close"></i></button>
       </div>
-      <p>선택한 버전의 모든 항목을 저장합니다. 화면 필터는 적용하지 않습니다.</p>
-      <button data-mode="inputs">입력 전용 <small>id, prompt 및 context만 저장</small></button>
-      <button data-mode="full">전체 데이터 <small>평가용 정답과 채점 조건까지 포함</small></button>
+      <p data-i18n="exportDesc">Saves every item in the selected version. On-screen filters are not applied.</p>
+      <button data-mode="inputs"><span data-i18n="exportInputs">Inputs only</span> <small data-i18n="exportInputsDesc">Saves id, prompt, and context only</small></button>
+      <button data-mode="full"><span data-i18n="exportFull">Full dataset</span> <small data-i18n="exportFullDesc">Includes reference answers and grading criteria</small></button>
     </dialog>
   </body>
 </html>

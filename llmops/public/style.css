@@ -51,6 +51,26 @@ a {
   color: inherit;
   text-decoration: none;
 }
+.lang-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--raised);
+  border: 1px solid var(--strong);
+  cursor: pointer;
+}
+.lang-btn .active {
+  color: var(--ink);
+  font-weight: 800;
+}
+.lang-btn .sep {
+  opacity: 0.4;
+}
 h1,
 h2,
 h3,

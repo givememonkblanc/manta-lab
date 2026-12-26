@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="ko">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Manta Arena</title>
+    <title>Manta Arena · Blind Match</title>
     <link rel="icon" href="/manta.svg" />
     <link rel="stylesheet" href="/style.css" />
     <script defer src="/app.js"></script>
@@ -15,12 +15,17 @@
           ><img src="/manta.svg" width="36" height="36" alt="" />Manta <b>Arena</b></a
         >
         <nav>
-          <a href="#battle"><i data-i="duel"></i>대결</a><a href="#ranking"><i data-i="trophy"></i>리더보드</a
-          ><a href="#history"><i data-i="time"></i>대결 기록</a>
+          <a href="#battle"><i data-i="duel"></i><span data-i18n="navBattle">Battle</span></a><a href="#ranking"><i data-i="trophy"></i><span data-i18n="navRanking">Leaderboard</span></a
+          ><a href="#history"><i data-i="time"></i><span data-i18n="navHistory">History</span></a>
         </nav>
-        <button class="models" id="pick">
-          <i data-i="tune"></i><span id="poolLabel">모델 선택</span><i data-i="down"></i>
-        </button>
+        <div class="cluster">
+          <button type="button" id="langToggle" class="lang-btn" aria-label="Switch language">
+            <span data-l="en">EN</span><span class="sep">/</span><span data-l="ko">KO</span>
+          </button>
+          <button class="models" id="pick">
+            <i data-i="tune"></i><span id="poolLabel">Select models</span><i data-i="down"></i>
+          </button>
+        </div>
       </div>
     </header>
     <main class="wrap">
@@ -29,36 +34,36 @@
         <div class="hero">
           <div>
             <div class="kicker"><span></span> BLIND MATCH</div>
-            <h1>블라인드 대결</h1>
-            <p>같은 질문, 두 개의 답변. 더 나은 답변에 투표하세요.</p>
+            <h1 data-i18n="heroTitle">Blind Match</h1>
+            <p data-i18n="heroSub">Same prompt, two answers. Vote for the better response.</p>
           </div>
         </div>
         <div class="prompt panel">
           <div class="row">
-            <div class="label"><i data-i="bubble"></i>질문 <small id="category">논리</small></div>
+            <div class="label"><i data-i="bubble"></i><span data-i18n="promptLabel">Prompt</span> <small id="category">Logic</small></div>
             <div class="cluster" id="promptTools">
-              <button id="shuffle" class="link"><i data-i="shuffle"></i>다른 질문</button
-              ><button class="link" id="import"><i data-i="paste"></i>답변 가져오기</button>
+              <button id="shuffle" class="link"><i data-i="shuffle"></i><span data-i18n="shuffle">Shuffle</span></button
+              ><button class="link" id="import"><i data-i="paste"></i><span data-i18n="import">Import answers</span></button>
             </div>
-            <button class="link" id="skip" hidden><i data-i="skip"></i>건너뛰기</button>
-            <button class="link" id="again" hidden><i data-i="refresh"></i>같은 질문 다시</button>
+            <button class="link" id="skip" hidden><i data-i="skip"></i><span data-i18n="skip">Skip</span></button>
+            <button class="link" id="again" hidden><i data-i="refresh"></i><span data-i18n="again">Ask again</span></button>
           </div>
           <p id="asked" hidden></p>
           <form id="ask">
             <textarea
               id="question"
               rows="2"
-              aria-label="질문"
+              aria-label="Prompt"
               maxlength="4000"
               required
-              placeholder="두 모델에게 보낼 질문을 입력하세요."
+              placeholder="Enter a prompt to send to both models."
             >
-1부터 100까지의 수를 모두 적으면 숫자 9는 총 몇 번 등장할까요? 두 문장 이내로 풀이도 설명해 주세요.</textarea
+If you write down every integer from 1 to 100, how many times does the digit 9 appear? Explain your reasoning in two sentences or fewer.</textarea
             >
-            <button class="primary" id="go"><i data-i="play"></i>대결 시작</button>
+            <button class="primary" id="go"><i data-i="play"></i>Start match</button>
           </form>
-          <div class="note" id="consent" hidden>
-            선택한 추가 공급자에 질문이 전송되며 API 비용이 발생할 수 있습니다.
+          <div class="note" id="consent" hidden data-i18n="consentNote">
+            Prompts will be sent to the selected external providers and may incur API charges.
           </div>
         </div>
         <div class="pair">
@@ -67,109 +72,106 @@
           <article class="panel b" id="right"></article>
         </div>
         <div id="voteBar" hidden>
-          <div class="voteTitle">어떤 답변이 더 좋은가요?</div>
+          <div class="voteTitle" data-i18n="voteTitle">Which answer is better?</div>
           <div class="choices">
-            <button data-vote="a"><i data-i="up"></i>A가 더 좋아요</button>
-            <button data-vote="tie"><i data-i="equal"></i>비슷해요</button>
-            <button data-vote="bad"><i data-i="thumbDown"></i>둘 다 아쉬워요</button>
-            <button data-vote="b"><i data-i="up"></i>B가 더 좋아요</button>
+            <button data-vote="a"><i data-i="up"></i><span data-i18n="voteA">A is better</span></button>
+            <button data-vote="tie"><i data-i="equal"></i><span data-i18n="voteTie">Tie</span></button>
+            <button data-vote="bad"><i data-i="thumbDown"></i><span data-i18n="voteBad">Both are bad</span></button>
+            <button data-vote="b"><i data-i="up"></i><span data-i18n="voteB">B is better</span></button>
           </div>
         </div>
         <div class="row panel result" id="summary" hidden>
-          <span id="verdict"></span><button class="primary" id="next">다음 대결<i data-i="next"></i></button>
+          <span id="verdict"></span><button class="primary" id="next"><span data-i18n="nextMatch">Next match</span><i data-i="next"></i></button>
         </div>
         <p class="foot" id="privacy">
-          <i data-i="lock"></i>투표가 끝나면 모델 이름과 응답 시간이 공개됩니다.
+          <i data-i="lock"></i><span data-i18n="privacy">Model names and latency are revealed after you vote.</span>
         </p>
       </section>
       <section id="ranking" hidden>
-        <h1>리더보드</h1>
-        <p>이 기기에서 투표한 API 대결의 Elo 순위입니다. 초기 점수는 1,000점입니다.</p>
+        <h1 data-i18n="navRanking">Leaderboard</h1>
+        <p data-i18n="rankingIntro">Local Elo ranking for voted API matches on this machine. Starting rating is 1,000.</p>
         <div class="panel scroll">
           <table>
             <thead>
               <tr>
-                <th>순위</th>
-                <th>모델</th>
+                <th data-i18n="colRank">Rank</th>
+                <th data-i18n="colModel">Model</th>
                 <th>Elo</th>
-                <th>승</th>
-                <th>패</th>
-                <th>무승부</th>
-                <th>둘 다 아쉬움</th>
+                <th data-i18n="colWins">Wins</th>
+                <th data-i18n="colLosses">Losses</th>
+                <th data-i18n="colTies">Ties</th>
+                <th data-i18n="colBad">Both bad</th>
               </tr>
             </thead>
             <tbody></tbody>
           </table>
-          <div class="empty" id="noRank">첫 API 대결에 투표하면 여기에 순위가 표시됩니다.</div>
+          <div class="empty" id="noRank" data-i18n="noRank">Vote on your first API match to see rankings here.</div>
         </div>
-        <p class="foot">
-          무승부는 각 0.5승으로 계산합니다. 둘 다 아쉬움은 점수에 반영하지 않습니다. 표본이 적으면 순위가 크게
-          바뀔 수 있습니다.
+        <p class="foot" data-i18n="rankingFoot">
+          Ties count as 0.5 wins each. "Both are bad" does not affect Elo. Small sample sizes can shift rankings significantly.
         </p>
       </section>
       <section id="history" hidden>
         <div class="row">
-          <h1>대결 기록</h1>
-          <button id="export"><i data-i="download"></i>JSONL 저장</button>
+          <h1 data-i18n="navHistory">History</h1>
+          <button id="export"><i data-i="download"></i><span data-i18n="exportJsonl">Export JSONL</span></button>
         </div>
-        <p>
-          완료한 최근 100개 대결을 다시 볼 수 있습니다. 내보내기에는 모든 완료 대결의 질문과 답변이
-          포함됩니다.
+        <p data-i18n="historyIntro">
+          Review the last 100 completed matches. Exporting includes prompts and answers from all completed matches.
         </p>
         <div id="records"></div>
       </section>
     </main>
     <dialog id="models">
       <div class="row">
-        <h2>대결 모델 선택</h2>
-        <button class="close" aria-label="닫기">✕</button>
+        <h2 data-i18n="selectModels">Select battle models</h2>
+        <button class="close" aria-label="Close">✕</button>
       </div>
-      <p>둘을 고르면 지정 대결, 셋 이상이면 매번 두 모델을 무작위로 뽑습니다.</p>
+      <p data-i18n="selectModelsDesc">Pick 2 for a head-to-head match, or 3+ to sample two models at random each round.</p>
       <form id="selection">
         <div id="available"></div>
         <details open>
-          <summary>Claude · GPT · Gemini 및 다른 모델 연결</summary>
-          <p>
-            서버의 환경 변수에 API 키와 모델 ID를 설정한 뒤 Arena를 다시 실행하세요. 여러 ID는 쉼표로
-            구분합니다.
+          <summary data-i18n="connectSummary">Connect Claude · GPT · Gemini and other models</summary>
+          <p data-i18n="connectDesc">
+            Set API keys and model IDs in server environment variables and restart Arena. Separate multiple IDs with commas.
           </p>
           <div id="providers"></div>
-          <p>API 없이 비교하려면 새 대결의 ‘답변 가져오기’를 사용하세요.</p>
+          <p data-i18n="manualHint">To compare without API keys, use "Import answers" on a new match.</p>
         </details>
-        <button class="primary wide">선택 적용</button>
+        <button class="primary wide" data-i18n="applyModels">Apply selection</button>
       </form>
     </dialog>
     <dialog id="manual">
       <div class="row">
-        <h2>답변 가져오기</h2>
-        <button class="close" aria-label="닫기">✕</button>
+        <h2 data-i18n="import">Import answers</h2>
+        <button class="close" aria-label="Close">✕</button>
       </div>
-      <p>다른 채팅 서비스의 답변을 붙여 넣으세요. 순서는 섞이며 이 대결은 리더보드에서 제외됩니다.</p>
+      <p data-i18n="importDesc">Paste responses from any chat service. Order is shuffled and excluded from the leaderboard.</p>
       <form id="paste">
-        <label>질문<textarea name="prompt" required maxlength="4000"></textarea></label>
-        <label>첫 번째 모델<input name="model1" required maxlength="160" placeholder="예: Claude" /></label
+        <label><span data-i18n="promptLabel">Prompt</span><textarea name="prompt" required maxlength="4000"></textarea></label>
+        <label><span data-i18n="model1Label">First model</span><input name="model1" required maxlength="160" placeholder="e.g. Claude" /></label
         ><textarea
           name="answer1"
           required
-          aria-label="첫 번째 답변"
+          aria-label="First answer"
           maxlength="30000"
-          placeholder="첫 번째 답변"
+          placeholder="First answer"
         ></textarea>
-        <label>두 번째 모델<input name="model2" required maxlength="160" placeholder="예: Qwen" /></label
+        <label><span data-i18n="model2Label">Second model</span><input name="model2" required maxlength="160" placeholder="e.g. Qwen" /></label
         ><textarea
           name="answer2"
           required
-          aria-label="두 번째 답변"
+          aria-label="Second answer"
           maxlength="30000"
-          placeholder="두 번째 답변"
+          placeholder="Second answer"
         ></textarea>
-        <button class="primary wide">순서 섞고 비교하기</button>
+        <button class="primary wide" data-i18n="shuffleCompare">Shuffle &amp; compare</button>
       </form>
     </dialog>
     <dialog id="detail">
       <div class="row">
-        <h2>대결 상세</h2>
-        <button class="close" aria-label="닫기">✕</button>
+        <h2 data-i18n="detailTitle">Match details</h2>
+        <button class="close" aria-label="Close">✕</button>
       </div>
       <div id="detailBody"></div>
     </dialog>

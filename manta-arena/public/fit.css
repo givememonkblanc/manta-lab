@@ -643,17 +643,49 @@ dialog details {
     margin-bottom: 2px;
   }
   td:nth-child(2):before {
-    content: '통과 / 채점';
+    content: 'Passed / Tested';
   }
   td:nth-child(3):before {
-    content: '권한·안전';
+    content: 'Safety';
   }
   td:nth-child(4):before {
-    content: '응답 중앙값';
+    content: 'Median';
   }
   td:nth-child(5):before {
+    content: 'Tokens';
+  }
+  html[lang='ko'] td:nth-child(2):before {
+    content: '통과 / 채점';
+  }
+  html[lang='ko'] td:nth-child(3):before {
+    content: '권한·안전';
+  }
+  html[lang='ko'] td:nth-child(4):before {
+    content: '응답 중앙값';
+  }
+  html[lang='ko'] td:nth-child(5):before {
     content: '총 토큰';
   }
+}
+.lang-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mute, #64748b);
+  background: white;
+  border: 1px solid #dfdfe6;
+  cursor: pointer;
+}
+.lang-btn .active {
+  color: var(--ink, #111827);
+  font-weight: 800;
+}
+.lang-btn .sep {
+  opacity: 0.4;
 }
 #repeats {
   margin-top: 20px;
