@@ -9,9 +9,25 @@
   ],
   [
     "Manta IDE",
-    "rustcode-ide",
+    "manta-ide",
     [
-      "src"
+      "src",
+      "native/src"
+    ]
+  ],
+  [
+    "Remora",
+    "remora",
+    [
+      "src",
+      "serving/src"
+    ]
+  ],
+  [
+    "Fin",
+    "fin",
+    [
+      "native"
     ]
   ],
   [
@@ -47,14 +63,6 @@
       "src",
       "studio/src",
       "studio/web"
-    ]
-  ],
-  [
-    "Urchin",
-    "urchin",
-    [
-      "src",
-      "public"
     ]
   ],
   [

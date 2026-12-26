@@ -230,14 +230,31 @@ pub fn inventory() -> V {
         }
         Ok(())
     }
+    fn resolve_inventory_dir(dir: &str) -> PathBuf {
+        let in_root = root().join(dir);
+        if in_root.is_dir() {
+            return in_root;
+        }
+        if let Some(sibling) = root().parent().map(|p| p.join(dir))
+            && sibling.is_dir()
+        {
+            return sibling;
+        }
+        let in_project = home().join("project").join(dir);
+        if in_project.is_dir() {
+            return in_project;
+        }
+        in_root
+    }
     let data: Vec<(String, String, Vec<String>)> =
         serde_json::from_str(include_str!("inventory.json")).unwrap();
     V::Array(
         data.into_iter()
             .map(|(name, dir, files)| {
+                let base = resolve_inventory_dir(&dir);
                 let (mut count, mut modified) = (0, 0);
                 for file in files {
-                    if walk(&root().join(&dir).join(file), &mut count, &mut modified).is_err() {
+                    if walk(&base.join(file), &mut count, &mut modified).is_err() {
                         count = 0;
                         modified = 0;
                         break;
