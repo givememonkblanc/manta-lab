@@ -8,6 +8,39 @@ pub const PROJECTS: [(&str, &str, &str, bool); 5] = [
     ("remora", "Remora · Serve", ".", false),
 ];
 pub fn directory(key: &str) -> Result<PathBuf> {
+    if key == "fin" {
+        if let Ok(custom) = env::var("TIDE_FIN_DIR")
+            && !custom.trim().is_empty()
+        {
+            return Ok(PathBuf::from(custom.trim()));
+        }
+        let in_root = root().join("fin");
+        if in_root.is_dir() {
+            return Ok(in_root);
+        }
+        if let Some(sibling) = root().parent().map(|p| p.join("fin"))
+            && sibling.is_dir()
+        {
+            return Ok(sibling);
+        }
+        return Ok(in_root);
+    }
+    if key == "remora" {
+        if let Ok(custom) = env::var("TIDE_REMORA_ROOT")
+            && !custom.trim().is_empty()
+        {
+            return Ok(PathBuf::from(custom.trim()));
+        }
+        let in_root = root();
+        if in_root.join("remora").is_dir() {
+            return Ok(in_root);
+        }
+        let fallback = home().join("project");
+        if fallback.join("remora").is_dir() {
+            return Ok(fallback);
+        }
+        return Ok(in_root);
+    }
     let (_, _, dir, _) = PROJECTS
         .iter()
         .find(|x| x.0 == key)
