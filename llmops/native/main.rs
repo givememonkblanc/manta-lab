@@ -412,6 +412,9 @@ async fn handle(
         return Ok(status(404));
     }
     if path == "/mcp" {
+        if !authorized() {
+            return Ok(status(401));
+        }
         if !header(&h, "content-type").contains("application/json") {
             return Ok(status(415));
         }
@@ -427,16 +430,14 @@ async fn handle(
         return Ok(status(401));
     }
     if path == "/api/trajectories" {
-        let Ok(raw_text) = std::str::from_utf8(&body) else {
-            return Ok(status(400));
-        };
-        if contains_unredacted_secret(raw_text) {
-            return Ok(status(400));
-        }
         let Ok(row) = serde_json::from_slice::<V>(&body) else {
             return Ok(status(400));
         };
         if !row.is_object() {
+            return Ok(status(400));
+        }
+        // Check AFTER JSON parsing so unicode escapes like \u0070 cannot bypass secret detection.
+        if contains_unredacted_secret(&row.to_string()) {
             return Ok(status(400));
         }
         let trace = row["trace"]
@@ -489,12 +490,21 @@ fn contains_unredacted_secret(line: &str) -> bool {
     const MARKERS: &[&str] = &[
         "sk-ant-",
         "sk-proj-",
+        "sk-or-",
+        "sk_live_",
+        "rk_live_",
+        "rmk_",
         "ghp_",
         "gho_",
         "github_pat_",
+        "AIza",
+        "xoxb-",
         "AKIA",
+        "Bearer ",
         "BEGIN PRIVATE KEY",
         "BEGIN RSA PRIVATE KEY",
+        "BEGIN EC PRIVATE KEY",
+        "BEGIN OPENSSH PRIVATE KEY",
     ];
     MARKERS.iter().any(|m| line.contains(m))
 }

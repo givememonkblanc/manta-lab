@@ -200,7 +200,7 @@ impl App {
                         candidate = b["proposal"].clone()
                     }
                     "synthetic" | "proposal" => {
-                        if b["consent"] != true || b["model"] != EXTERNAL {
+                        if b["consent"] != true || b["model"] != crate::flywheel::external_model() {
                             return Ok(error(400, "외부 모델 및 전송 범위 확인이 필요합니다."));
                         }
                     }

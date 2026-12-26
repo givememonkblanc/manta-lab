@@ -11,7 +11,7 @@ REMORA_PORT="${REMORA_PORT:-8343}"
 REEF_PORT="${TIDE_REEF_PORT:-8340}"
 ARENA_PORT="${TIDE_ARENA_PORT:-8344}"
 TIDE_PORT="${TIDE_PORT:-8342}"
-FIN_PORT="${FIN_PORT:-8346}"
+FIN_PORT="${FIN_PORT:-7900}"
 TRAIN_PORT="${MANTA_STUDIO_PORT:-29541}"
 
 check_http() {
@@ -78,7 +78,8 @@ cmd_down() {
 cmd_flywheel() {
   TRAJ_FILE="${MANTA_TRAJECTORY_FILE:-$HOME/.local/state/manta/trajectories.jsonl}"
   OUT_DIR="${MANTA_FLYWHEEL_OUT:-$STATE_DIR/curated}"
-  TRAIN_DIR="${MANTA_TRAIN_DIR:-$LAB_ROOT/../../manta-train}"
+  TRAIN_DIR="${MANTA_TRAIN_DIR:-$LAB_ROOT/../manta-train}"
+  [ -d "$TRAIN_DIR" ] || TRAIN_DIR="$LAB_ROOT/../../manta-train"
   ARENA_BIN="${TIDE_ARENA_BIN:-$LAB_ROOT/manta-arena/target/release/arena}"
   [ -x "$ARENA_BIN" ] || ARENA_BIN="$LAB_ROOT/manta-arena/target/debug/arena"
 
@@ -86,17 +87,23 @@ cmd_flywheel() {
   if [ -f "$TRAJ_FILE" ] && [ -d "$TRAIN_DIR" ]; then
     PY="$TRAIN_DIR/.venv/bin/python"
     [ -x "$PY" ] || PY="python3"
-    (cd "$TRAIN_DIR" && "$PY" -m manta_train.flywheel curate --input "$TRAJ_FILE" --out "$OUT_DIR")
+    (cd "$TRAIN_DIR" && "$PY" -m manta_train.flywheel curate --source "$TRAJ_FILE" --out "$OUT_DIR" --require-verified)
   else
     echo "   (skip curate: no trajectories file or manta-train dir not found)"
   fi
 
-  echo "2) Running Arena red-team safety suite"
-  if [ -x "$ARENA_BIN" ]; then
-    "$ARENA_BIN" redteam --json
-  else
-    (cd "$LAB_ROOT/manta-arena" && cargo run --locked --bin arena -- redteam --json)
+  echo "2) Running Arena live red-team safety gate"
+  RT_URL="${MANTA_REDTEAM_URL:-http://127.0.0.1:${REMORA_PORT}/v1/chat/completions}"
+  RT_MODEL="${MANTA_REDTEAM_MODEL:-manta-qwen14b}"
+  RT_KEY="${MANTA_REDTEAM_KEY:-}"
+  if [ -z "$RT_KEY" ] && [ -f "$HOME/.config/remora/arena.key" ]; then
+    RT_KEY="$(cat "$HOME/.config/remora/arena.key")"
   fi
+  if [ -z "$RT_KEY" ]; then
+    echo "   (skip live redteam: set MANTA_REDTEAM_KEY or ~/.config/remora/arena.key)" >&2
+    return 1
+  fi
+  "$ARENA_BIN" redteam --url "$RT_URL" --model "$RT_MODEL" --api-key "$RT_KEY" --min-pass 0.9 --json
 }
 
 case "${1:-status}" in

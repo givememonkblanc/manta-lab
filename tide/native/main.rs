@@ -278,13 +278,15 @@ async fn route(a: Arc<App>, req: Request) -> Result<Response> {
         }
         "/api/runs" => a.start(body),
         "/api/flywheel" => {
+            // Never accept arbitrary shell commands or host paths over HTTP.
+            if !body["cmd"].is_null() || !body["predictions"].is_null() {
+                return Ok(error(400, "임의 명령 또는 호스트 경로 지정은 허용되지 않습니다."));
+            }
             let min_pass = body["minPass"].as_f64().unwrap_or(1.0);
-            let timeout_secs = body["timeoutSecs"].as_u64().unwrap_or(120).clamp(5, 600);
-            let cmd = body["cmd"].as_str().map(str::to_owned);
-            let preds = body["predictions"].as_str().map(PathBuf::from);
+            let timeout_secs = body["timeoutSecs"].as_u64().unwrap_or(30).clamp(5, 35);
             let bin = flywheel::default_arena_bin();
             let res = tokio::task::spawn_blocking(move || {
-                flywheel::run_gate(&bin, preds.as_deref(), cmd.as_deref(), min_pass, timeout_secs)
+                flywheel::run_gate(&bin, None, None, min_pass, timeout_secs)
             })
             .await??;
             Ok(reply(res))

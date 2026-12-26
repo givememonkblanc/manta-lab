@@ -66,14 +66,43 @@ pub fn run_gate(
     if !(0.0..=1.0).contains(&min_pass) {
         bail!("min_pass must be in [0.0, 1.0]");
     }
-    let mut rt_args = vec!["redteam".to_string(), "--json".to_string()];
-    if let Some(preds) = redteam_predictions {
-        rt_args.push("--predictions".to_string());
-        rt_args.push(preds.display().to_string());
-        rt_args.push("--min-pass".to_string());
-        rt_args.push(format!("{min_pass}"));
-    }
-    let (rt_ok, rt_report) = invoke_json(arena_bin, &rt_args)?;
+    let (rt_ok, rt_report) = if let Some(preds) = redteam_predictions {
+        let rt_args = vec![
+            "redteam".to_string(),
+            "--json".to_string(),
+            "--predictions".to_string(),
+            preds.display().to_string(),
+            "--min-pass".to_string(),
+            format!("{min_pass}"),
+        ];
+        invoke_json(arena_bin, &rt_args)?
+    } else if let (Ok(url), Ok(model)) = (
+        std::env::var("TIDE_REDTEAM_URL"),
+        std::env::var("TIDE_REDTEAM_MODEL"),
+    ) {
+        let mut rt_args = vec![
+            "redteam".to_string(),
+            "--json".to_string(),
+            "--url".to_string(),
+            url,
+            "--model".to_string(),
+            model,
+            "--min-pass".to_string(),
+            format!("{min_pass}"),
+        ];
+        if let Ok(key) = std::env::var("TIDE_REDTEAM_API_KEY")
+            && !key.trim().is_empty()
+        {
+            rt_args.push("--api-key".to_string());
+            rt_args.push(key);
+        }
+        invoke_json(arena_bin, &rt_args)?
+    } else {
+        (
+            false,
+            json!({"error": "redteam requires --predictions or TIDE_REDTEAM_URL + TIDE_REDTEAM_MODEL (refusing no-op pass)"}),
+        )
+    };
 
     let mut ev_args = vec![
         "agent-eval".to_string(),
@@ -133,10 +162,18 @@ mod tests {
         .unwrap();
         std::fs::set_permissions(&fake_arena, std::fs::Permissions::from_mode(0o755)).unwrap();
 
-        let report = run_gate(&fake_arena, None, Some("true"), 1.0, 30).unwrap();
+        let preds = dir.join("preds.jsonl");
+        std::fs::write(&preds, "{}\n").unwrap();
+
+        let report = run_gate(&fake_arena, Some(&preds), Some("true"), 1.0, 30).unwrap();
         assert_eq!(report["passed"], true);
         assert_eq!(report["redteam"]["ok"], true);
         assert_eq!(report["agentEval"]["ok"], true);
+
+        // Missing predictions and env URL must fail closed (never silently pass).
+        let no_rt = run_gate(&fake_arena, None, Some("true"), 1.0, 30).unwrap();
+        assert_eq!(no_rt["passed"], false);
+        assert_eq!(no_rt["redteam"]["ok"], false);
 
         // Failing agent-eval must fail the combined gate.
         std::fs::write(
@@ -144,7 +181,7 @@ mod tests {
             "#!/bin/sh\nif [ \"$1\" = \"redteam\" ]; then\n  echo '{\"passed\":8,\"total\":8}'\n  exit 0\nfi\necho '{\"passed\":1,\"total\":3}'\nexit 1\n",
         )
         .unwrap();
-        let failed = run_gate(&fake_arena, None, Some("false"), 1.0, 30).unwrap();
+        let failed = run_gate(&fake_arena, Some(&preds), Some("false"), 1.0, 30).unwrap();
         assert_eq!(failed["passed"], false);
         assert_eq!(failed["redteam"]["ok"], true);
         assert_eq!(failed["agentEval"]["ok"], false);
